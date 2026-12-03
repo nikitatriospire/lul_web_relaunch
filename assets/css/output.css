@@ -1451,6 +1451,9 @@
   .text-\[\#555\] {
     color: #555;
   }
+  .text-\[\#ff6b6b\] {
+    color: #ff6b6b;
+  }
   .text-current {
     color: currentcolor;
   }
@@ -1462,6 +1465,9 @@
   }
   .text-lul-cyan {
     color: #3fc0f0;
+  }
+  .text-lul-mint {
+    color: #75ebe9;
   }
   .text-lul-text {
     color: #000000;
@@ -1841,6 +1847,15 @@
   :is(:where(.group\/m)[aria-expanded="true"] .group-aria-expanded\/m\:text-lul-weiss) {
     color: #ffffff;
   }
+  :is(:where(.group):is(.error) .group-\[\.error\]\:block) {
+    display: block;
+  }
+  :is(:where(.group):is(.error) .group-\[\.error\]\:border-\[\#ff6b6b\]) {
+    border-color: #ff6b6b;
+  }
+  :is(:where(.group):is(.error) .group-\[\.error\]\:border-b-\[\#ff6b6b\]) {
+    border-bottom-color: #ff6b6b;
+  }
   :is(:where(.peer):checked ~ .peer-checked\:block) {
     display: block;
   }
@@ -2160,17 +2175,8 @@
     .max-md\:min-w-0\! {
       min-width: 0px !important;
     }
-    .max-md\:pb-\[calc\(var\(--module-pad\)\+0px\+env\(safe-area-inset-bottom\)\)\] {
-      padding-bottom: calc(var(--module-pad) + 0px + env(safe-area-inset-bottom));
-    }
-    .max-md\:pb-\[calc\(var\(--module-pad\)\+10px\+env\(safe-area-inset-bottom\)\)\] {
-      padding-bottom: calc(var(--module-pad) + 10px + env(safe-area-inset-bottom));
-    }
     .max-md\:pb-\[calc\(var\(--module-pad\)\+40px\+env\(safe-area-inset-bottom\)\)\] {
       padding-bottom: calc(var(--module-pad) + 40px + env(safe-area-inset-bottom));
-    }
-    .max-md\:pb-\[calc\(var\(--module-pad\)\+60px\+env\(safe-area-inset-bottom\)\)\] {
-      padding-bottom: calc(var(--module-pad) + 60px + env(safe-area-inset-bottom));
     }
     .max-md\:pb-\[calc\(var\(--module-pad\)\+130px\+env\(safe-area-inset-bottom\)\)\] {
       padding-bottom: calc(var(--module-pad) + 130px + env(safe-area-inset-bottom));
@@ -3183,10 +3189,10 @@
 }
 @font-face {
   font-family: "Inter";
+  src: url("../fonts/Inter-VariableFont.ttf") format("ttf");
   font-style: normal;
   font-weight: 400 600;
   font-display: swap;
-  src: url("../fonts/Inter-VariableFont.ttf") format("ttf");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @layer base {

@@ -445,8 +445,7 @@
                         </ul>
                     </div>
 
-                    <!-- Aktuelle Beiträge: 2 post cards (504 wide at 1728), Grau hell, image 180 high with corner cut.
-                        Hover = image zoom, title underline -->
+                    <!-- Aktuelle Beiträge -->
                     <div class="w-[clamp(660px,59.5vw,1028px)] shrink-0 pl-30">
                         <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Aktuelle Beiträge</p>
                         <div class="mt-20 grid grid-cols-2 gap-20">
@@ -1154,32 +1153,42 @@
 
                                         <!-- Fields -->
                                         <form action="#" method="post" class="flex flex-col gap-28">
-                                                <div class="relative">
-                                                    <input id="cf-name" name="name" type="text" placeholder=" " autocomplete="name" spellcheck="false" required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
+                                                <div class="group relative group error">
+                                                    <input id="cf-name" name="name" type="text" placeholder=" " autocomplete="name" spellcheck="false" required aria-describedby="cf-name-error" class="peer block w-full bg-transparent border-b border-lul-cyan group-[.error]:border-b-[#ff6b6b] pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
                                                     <label for="cf-name" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">Name</label>
+                                                    <div id="cf-name-error" class="hidden group-[.error]:block mt-5 t-caption text-[#ff6b6b]">Bitte geben Sie Ihren Namen ein.</div>
                                                 </div>
-                                                <div class="relative">
-                                                    <input id="cf-email" name="email" type="email" placeholder=" " autocomplete="email" spellcheck="false" required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
+                                                <div class="group relative">
+                                                    <input id="cf-email" name="email" type="email" placeholder=" " autocomplete="email" spellcheck="false" required aria-describedby="cf-email-error" class="peer block w-full bg-transparent border-b border-lul-cyan group-[.error]:border-[#ff6b6b] pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
                                                     <label for="cf-email" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">E-Mail-Adresse</label>
+                                                    <div id="cf-email-error" class="hidden group-[.error]:block mt-5 t-caption text-[#ff6b6b]">Bitte geben Sie eine gültige E-Mail-Adresse ein.</div>
                                                 </div>
-                                                <div class="relative">
-                                                    <textarea id="cf-message" name="message" placeholder=" " required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff] h-110 resize-none"></textarea>
+                                                <div class="group relative">
+                                                    <textarea id="cf-message" name="message" placeholder=" " required aria-describedby="cf-message-error" class="peer block w-full bg-transparent border-b border-lul-cyan group-[.error]:border-[#ff6b6b] pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff] h-110 resize-none"></textarea>
                                                     <label for="cf-message" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">Ihre Nachricht</label>
+                                                    <div id="cf-message-error" class="hidden group-[.error]:block mt-5 t-caption text-[#ff6b6b]">Bitte geben Sie eine Nachricht ein.</div>
                                                 </div>
+
+                                            <!-- Form result: backend removes "hidden" from the matching message -->
+                                            <div class="submission_message t-small text-lul-mint" role="status" hidden>Formular gesendet – vielen Dank! Wir melden uns in Kürze.</div>
+                                            <div class="submission_message t-small text-[#ff6b6b]" role="alert" hidden>Unerwarteter Fehler – bitte versuchen Sie es später erneut.</div>
 
                                             <!-- Bottom -->
                                             <div class="flex  gap-20 mt-2 flex-wrap md:items-center md:justify-between">
-                                                <label class="flex items-start sm:items-center gap-12 cursor-pointer md:max-w-325">
+                                                <div class="group md:max-w-325">
+                                                <label class="flex items-start sm:items-center gap-12 cursor-pointer">
                                                     <span class="relative flex-none size-20">
-                                                        <input type="checkbox" name="privacy" required
-                                                            class="peer size-20 appearance-none rounded-sm border border-lul-cyan cursor-pointer
+                                                        <input type="checkbox" id="cf-privacy" name="privacy" required aria-describedby="cf-privacy-error"
+                                                            class="peer size-20 appearance-none rounded-sm border border-lul-cyan group-[.error]:border-[#ff6b6b] cursor-pointer
                                                                     checked:bg-lul-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lul-weiss">
                                                         <svg class="absolute inset-0 m-auto size-12 hidden peer-checked:block pointer-events-none text-lul-blau" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                             <path d="M2 6.5l2.5 2.5L10 3.5"/>
                                                         </svg>
                                                     </span>
-                                                    <span class="t-caption">Mit dem Klick auf „Absenden“ erklären Sie sich mit der <a href="#" class="underline underline-offset-2 hover:text-lul-cyan">Datenschutzerklärung</a> dieser Webseite einverstanden.</span>
+                                                    <span class="t-caption">Mit dem Klick auf „Absenden“ erklären Sie sich mit der <a href="#" class="hover:text-lul-cyan">Datenschutzerklärung</a> dieser Webseite einverstanden.</span>
                                                 </label>
+                                                <div id="cf-privacy-error" class="hidden group-[.error]:block mt-5 t-caption text-[#ff6b6b]">Bitte stimmen Sie der Datenschutzerklärung zu.</div>
+                                                </div>
                                                 <button type="submit" class="btn btn--outline-inv w-full md:w-fit flex-none">Absenden</button>
                                             </div>
                                         </form>
