@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L+L – Kirby Modules</title>
+    <link href="./assets/css/output.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- =================================================================
+         Structure mirrors Kirby's layout field:
+         layout → section.ctm_sec · columns → .row.cols_* · column → .col · blocks inside
+         ================================================================= -->
+
+    <!-- ============ 1. Hero: section with background image + overlay, centred ============ -->
+    <section class="ctm_sec py-sec-lg bg-lul-blau">
+        <div class="sec_bg"><img src="https://picsum.photos/seed/lul-mod-hero/1600/900" alt=""></div>
+        <div class="overlay bg-img-overlay"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col">     
+                    <div class="free_text vflex alignment-center">
+                        <span class="eyebrow">Über uns</span>
+                        <h1 class="heading_h1">Für jede Tür</h1>
+                            <p>Für Ihren Türantrieb das passende Umbaupaket – geplant, geliefert und montiert.</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-10">
+                            <a href="#" class="btn btn--cyan">Kontaktieren Sie uns</a>
+                            <a href="#" class="btn btn--outline-inv">Produkte entdecken</a>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 1b. Hero: section with background video + overlay, centred ============ -->
+    <section class="ctm_sec sec-top py-sec-lg bg-lul-blau">
+        <div class="sec_bg">
+            <video src="assets/images/LUL-Bildweld.mp4" poster="assets/images/hero-video-poster.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+        </div>
+        <div class="overlay bg-img-overlay"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="free_text vflex alignment-center">
+                        <span class="eyebrow">Über uns</span>
+                        <h2 class="heading_h1">Für jede Tür</h2>
+                        <p>Für Ihren Türantrieb das passende Umbaupaket – geplant, geliefert und montiert.</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-10">
+                        <a href="#" class="btn btn--cyan">Kontaktieren Sie uns</a>
+                        <a href="#" class="btn btn--outline-inv">Produkte entdecken</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 2. Two columns 1/2 + 1/2: text + list ============ -->
+    <section class="ctm_sec sec-top">
+        <div class="container">
+            <div class="row cols_1_1">
+                <div class="col">
+                    <nav class="breadcrumb" aria-label="Breadcrumb">
+                        <a href="#">Home</a>
+                        <span aria-current="page">Aufzugtüren</span>
+                    </nav>
+                    
+                    <div class="free_text">
+                        <h2>Aufzugtüren</h2>
+                        <p>Wer einen Aufzug reparieren oder modernisieren muss, braucht einen Partner, der <strong>schnell und zuverlässig</strong> liefert.</p>
+                        <p>Unsere Antriebe passen in nahezu jede bestehende Anlage. <a href="#">Mehr zur Modernisierung</a>.</p>
+                    </div>
+                </div>
+                <div class="col">
+                  <div class="free_text">
+                      <h3>Ihre Vorteile</h3>
+                    <ul class="ctm_list">
+                        <li>Passend für nahezu jede Anlage</li>
+                        <li>Montage durch eigene Techniker</li>
+                        <li>Datenblätter und CAD zum Download</li>
+                        <li>24/7 Notdienst</li>
+                    </ul>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 3. 1/3 + 2/3 on grey: kicker + text + quote ============ -->
+    <section class="ctm_sec sec-top py-sec-lg bg-lul-grau-hell">
+        <div class="container">
+            <div class="row cols_1_2">
+                <div class="col">
+                    <span class="eyebrow">Unternehmen</span>
+                </div>
+                <div class="col">
+                  
+                    <div class="free_text vflex alignment-left">
+                          <h2 class="">Technische Beratung</h2>
+                            <p>Wir beraten Sie von der Planung bis zur Montage – persönlich, vor Ort und mit über 40 Jahren Erfahrung.</p>
+                            <blockquote class="">
+                            <p>„Die Umrüstung lief reibungslos – in nur zwei Tagen war die Anlage wieder in Betrieb.“</p>
+                            <p>Max Mustermann, Facility Manager</p>
+                            </blockquote>
+
+                        <h2 class="">Was ist Retrofit? Modernisierung statt Komplettaustausch von Aufzugstüren</h2>
+
+                    </div>
+                    
+                        <!-- video in free-text -->
+                        <div class="ctm_video" x-data="ctmVideo">
+                            <video x-ref="video" src="assets/images/LUL-Bildweld.mp4" poster="assets/images/hero-video-poster.webp" preload="metadata" playsinline
+                                   @click="toggle()" @play="playing = true; started = true" @pause="playing = false"
+                                   @timeupdate="current = $el.currentTime" @loadedmetadata="duration = $el.duration"></video>
+                            <div class="ctm_video_overlay" x-show="!started">
+                                <div class="ctm_video_text">
+                                    <p>Dieser Inhalt wird von YouTube bereitgestellt. Durch das Laden des Videos stimmen Sie der Datenschutzerklärung von YouTube zu.</p>
+                                </div>
+                                <button type="button" class="btn btn--cyan" @click="toggle()">Video laden</button>
+                            </div>
+                            <div class="ctm_video_bar">
+                                <button type="button" class="ctm_video_ctrl" @click="skip(-10)" aria-label="10 Sekunden zurück">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3L3 8l5 5M13 3L8 8l5 5"/></svg>
+                                </button>
+                                <button type="button" class="ctm_video_ctrl is-main" @click="toggle()" :aria-label="playing ? 'Pause' : 'Abspielen'">
+                                    <svg x-show="!playing" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M8 6.5v7l5.5-3.5z"/></svg>
+                                    <svg x-show="playing" x-cloak viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M8 6.5v7M12 6.5v7"/></svg>
+                                </button>
+                                <button type="button" class="ctm_video_ctrl" @click="skip(10)" aria-label="10 Sekunden vor">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l5 5-5 5M8 3l5 5-5 5"/></svg>
+                                </button>
+                                <input type="range" class="ctm_video_progress" min="0" max="100" step="0.1" aria-label="Videoposition"
+                                       :value="progress" :style="'--p:' + progress + '%'" @input="seek($event)">
+                                <span class="ctm_video_time" x-text="format(current) + ' / ' + format(duration)">0:00 / 0:00</span>
+                            </div>
+                        </div>
+
+                        <!-- filter box -->
+                         <div class="ctm_filter_box">
+                            <p>Über 500 bewährte Umbaupakete</p>
+                            <p>"Ob TK Elevator, OTIS, KONE oder Schindler: Für alle gängigen Türtypen gibt es bei uns die passende Lösung. Wer einen Aufzug schnell und zuverlässig modernisieren muss, findet bei Langer & Laumann das perfekt abgestimmte System."</p>
+
+                         </div>
+
+                        <a href="#" class="btn btn--blau gap-10"><span class="arrow arrow--left"></span>Zurück zur Übersicht</a>
+                   
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 4. 2/3 + 1/3: text + image ============ -->
+    <section class="ctm_sec sec-top">
+        <div class="container">
+            <div class="row cols_2_1">
+                <div class="col">
+                 
+                    <div class="free_text vflex alignment-left">
+                           <h2 class="heading_h2">Modernisierung</h2>
+                        <p>Für jeden Türantrieb das passende Umbaupaket. Wir tauschen Antrieb, Steuerung und Sensorik aus – die Türblätter bleiben.</p>
+                        <p>So sparen Sie Zeit und Kosten und erfüllen alle aktuellen Normen.</p>
+                    </div>
+                    <a href="#" class="link t-small fw-600">Details ansehen <span class="arrow arrow--right"></span></a>
+                </div>
+                <div class="col">
+                         <img src="https://picsum.photos/seed/lul-mod-img/600/700" alt="" class="">        
+                </div>
+            </div>
+        </div>
+    </section>
+
+ 
+
+    <!-- ============ Image left + content right · 50/50 ============ -->
+    <section class="ctm_sec sec-top">
+        <div class="container">
+            <div class="row cols_1_1 ">
+                <div class="col">
+                    <img src="https://picsum.photos/seed/lul-mod-5050/800/700" alt="" class="block w-full h-400 md:h-full md:min-h-500 object-cover cut-l">
+                </div>
+                <div class="col">
+                    
+                    <div class="free_text">
+                        <span class="eyebrow">Modernisierung</span>
+                    <h2 class="heading_h2">Umbaupakete für Aufzugtüren</h2>
+                        <p>Statt die komplette Türanlage zu ersetzen, tauschen wir gezielt Antrieb, Steuerung und Sensorik aus. Das spart Zeit, Kosten und Ressourcen.</p>
+                        <ul>
+                            <li><strong>Minimale Ausfallzeiten</strong><br>Ein Umbau dauert meist nur wenige Stunden.</li>
+                            <li><strong>Kosteneffizienz</strong><br>Bis zu 60 % günstiger als ein Komplettaustausch.</li>
+                        </ul>
+                    </div>
+                    <div class="flex flex-wrap gap-10">
+                        <a href="#" class="btn btn--blau">Angebot anfordern</a>
+                        <a href="#" class="btn btn--outline">Mehr erfahren</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ Image left (1/3) + content right (2/3) ============ -->
+    <section class="ctm_sec sec-top">
+        <div class="container">
+            <div class="row cols_1_2">
+                <div class="col">
+                    <img src="https://picsum.photos/seed/lul-mod-12/600/700" alt="" class="">
+                </div>
+                <div class="col">
+                 
+                    
+                    <div class="free_text">
+                           <span class="eyebrow">Service</span>
+                        <h2>Wartung &amp; Notdienst</h2>
+                        <p>Regelmäßige Wartung verlängert die Lebensdauer Ihrer Anlage. Unsere Techniker sind bundesweit im Einsatz – und im Notfall rund um die Uhr erreichbar.</p>
+                        <ul>
+                            <li>Feste Wartungsintervalle nach Herstellervorgabe</li>
+                            <li>Dokumentation aller Prüfungen</li>
+                            <li>24/7 Notdienst-Hotline</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="link t-small fw-600">Details ansehen <span class="arrow arrow--right"></span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  
+
+    <!-- ============ Lists from the Kirby text block (no classes on ul/li) ============ -->
+    <section class="ctm_sec sec-top">
+        <div class="container">
+            <div class="row cols_1_1">
+                <div class="col">
+                    <h3 class="heading_h3">Check list (auto)</h3>
+                    <div class="free_text">
+                        <ul>
+                            <li><strong>Minimale Ausfallzeiten</strong><br>Ein Umbau dauert meist nur wenige Stunden statt mehrerer Tage oder Wochen.</li>
+                            <li><strong>Kosteneffizienz</strong><br>Sparen Sie bis zu 60 % der Kosten im Vergleich zu einem Komplettaustausch der Türbaugruppen.</li>
+                            <li><p><strong>Zukunftssichere Technologie</strong><br>Moderne Türsteuerungen mit CAN-Bus und smarter Hinderniserkennung garantieren reibungslosen Betrieb.</p></li>
+                            <li><p><strong>Erhalt der Substanz</strong><br>Robuste mechanische Türelemente bleiben erhalten – nur die Verschleißteile und Elektronik werden erneuert.</p></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col">
+                    <h3 class="heading_h3">Triangle list (default)</h3>
+                    <div class="free_text">
+                        <ul>
+                            <li>Lorem ipsum dolor sit amet, consetetur</li>
+                            <li>Lorem ipsum dolor sit amet, <strong>consetetur</strong></li>
+                            <li><p>Lorem ipsum dolor sit amet, consetetur</p></li>
+                            <li>Lorem ipsum dolor sit amet, consetetur</li>
+                            <li>Lorem ipsum dolor sit amet, consetetur</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 6. CTA on Blau, centred ============ -->
+    <section class="ctm_sec sec-top py-sec-lg bg-lul-blau">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="free_text vflex alignment-center">
+                        <h2 class="">Angebot anfordern</h2>
+                        <div class="free_text">
+                            <p>Wir melden uns innerhalb von 24 Stunden.</p>
+                        </div>
+                        <a href="#" class="btn btn--big btn--cyan">Jetzt anfragen</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- script.js registers Alpine components on alpine:init, so it loads before Alpine -->
+    <script src="assets/js/script.js"></script>
+    <script src="assets/js/alpine.js"></script>
+</body>
+</html>

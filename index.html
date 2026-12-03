@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L+L</title>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link href="./assets/css/output.css" rel="stylesheet">
+
+</head>
+<body>
+    <!-- Skip link -->
+    <a href="#main" class="skip_link">Zum Inhalt springen</a>
+
+    <!-- Top Bar-->
+    <address class="h-31 bg-lul-blau not-italic max-md:hidden">
+        <ul class="container flex h-full items-center justify-center gap-30">
+            <li>
+                <a href="tel:+492552927910" class="inline-flex items-center gap-8 whitespace-nowrap t-caption fw-500 text-lul-weiss underline-offset-2 hover:underline">
+                    <img src="./assets/images/call.svg" alt="" width="13" height="14" class="h-13 w-auto">
+                    <span><span class="sr-only">Telefon: </span>+49 2552 927910</span>
+                </a>
+            </li>
+            <li>
+                <a href="mailto:info@lul-ing.de" class="inline-flex items-center gap-8 whitespace-nowrap t-caption fw-500 text-lul-weiss underline-offset-2 hover:underline">
+                    <img src="./assets/images/mail.svg" alt="" width="14" height="11" class="h-11 w-auto">
+                    <span><span class="sr-only">E-Mail: </span>info@lul-ing.de</span>
+                </a>
+            </li>
+            <li>
+                <span class="inline-flex items-center gap-8 whitespace-nowrap t-caption fw-500 text-lul-weiss">
+                    <img src="./assets/images/fax.svg" alt="" width="13" height="14" class="h-13 w-auto">
+                    <span><span class="sr-only">Öffnungszeiten: </span>Mo–Do / 8:00–16:45, Fr / 8:00–15:00</span>
+                </span>
+            </li>
+        </ul>
+    </address>
+
+         <!-- Header Starts-->
+        <header data-fade class="group/header relative z-50 xl:sticky xl:top-0 data-overlay:max-xl:absolute data-overlay:max-xl:inset-x-0 data-fade:max-xl:absolute data-fade:max-xl:inset-x-0 data-scrolled:max-xl:fixed! data-scrolled:max-xl:top-0"
+                :data-scrolled="scrolled"
+                x-init="scrolled = window.scrollY > 160; $watch('menu', (open) => { if (!open && $refs.mobileMenu.contains(document.activeElement)) $refs.burger.focus() })"
+                @scroll.window.passive="scrolled = window.scrollY > 160"
+                x-data="{
+                    scrolled: false,
+                    menu: false,
+                    mega: null,
+                    lang: false,
+                    search: false,
+                    sub: null,
+                    canHover: window.matchMedia('(hover: hover)').matches,
+                    openTimer: null,
+                    closeTimer: null,
+                    toggleMega(id) { this.mega = this.mega === id ? null : id; this.search = false; this.lang = false; },
+                    hoverOpen(id) {
+                        if (!this.canHover) return;
+                        clearTimeout(this.closeTimer); clearTimeout(this.openTimer);
+                        this.openTimer = setTimeout(() => { this.mega = id; this.search = false; this.lang = false; }, this.mega ? 0 : 150);
+                    },
+                    hoverClose() {
+                        if (!this.canHover) return;
+                        clearTimeout(this.openTimer);
+                        this.closeTimer = setTimeout(() => { this.mega = null; }, 300);
+                    },
+                    closeAll() { this.mega = null; this.lang = false; this.search = false; },
+
+                    /* --- Keyboard: Tab opens a mega menu, walks through it, then on to the next item --- */
+                    focusables(el) {
+                        return [...el.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]')]
+                            .filter((f) => f.tabIndex >= 0 && f.offsetParent !== null && !f.closest('[inert]'));
+                    },
+                    /* Keep Tab inside the open mobile menu (it is a modal dialog) */
+                    trap(e, el) {
+                        const f = this.focusables(el);
+                        if (!f.length) return;
+                        const first = f[0], last = f[f.length - 1];
+                        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                    },
+                    trigger(id) { return this.$root.querySelector(`[aria-controls='mega-${id}']`); },
+                    keyOpen(id) {
+                        clearTimeout(this.closeTimer); clearTimeout(this.openTimer);
+                        this.mega = id; this.search = false; this.lang = false;
+                    },
+                    tabIntoMega(e, id) {
+                        if (e.shiftKey || this.mega !== id) return;
+                        const links = this.focusables(document.getElementById('mega-' + id));
+                        if (!links.length) return;
+                        e.preventDefault();
+                        links[0].focus();
+                    },
+                    tabInsideMega(e, id) {
+                        const links = this.focusables(e.currentTarget);
+                        const first = links[0], last = links[links.length - 1];
+                        if (e.shiftKey && document.activeElement === first) {
+                            e.preventDefault();
+                            this.trigger(id).focus();
+                        } else if (!e.shiftKey && document.activeElement === last) {
+                            e.preventDefault();
+                            const order = this.focusables(this.$root).filter((f) => !f.closest('[id^=mega-]'));
+                            const next = order[order.indexOf(this.trigger(id)) + 1];
+                            this.mega = null;
+                            next ? next.focus() : this.trigger(id).focus();
+                            if (next && next.getAttribute('aria-controls')?.startsWith('mega-')) this.keyOpen(next.getAttribute('aria-controls').slice(5));
+                        }
+                    },
+                    escape() {
+                        const open = this.mega;
+                        const inSearch = this.search && this.$refs.searchPanel.contains(document.activeElement);
+                        this.closeAll(); this.menu = false;
+                        if (open && this.$root.contains(document.activeElement)) this.trigger(open).focus();
+                        if (inSearch) this.$refs.searchBtn.focus();
+                    }
+                }"
+                x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)"
+                @click.outside="closeAll()"
+                @keydown.escape.window="escape()"
+                @focusout="if ($event.relatedTarget && !$root.contains($event.relatedTarget)) closeAll()"
+                @resize.window.debounce.150ms="if (window.innerWidth >= 1280) menu = false">
+
+            <!-- ============ Navbar: 113px desktop / 80px mobile · Weiß ============ -->
+            <div class="relative flex h-80 items-center gap-10 sm:gap-20 border-b border-lul-blau-10 bg-lul-weiss px-(--margin)
+                        xl:h-113 xl:gap-0 xl:pl-73 xl:pr-0
+                        group-data-overlay/header:max-xl:border-transparent group-data-overlay/header:max-xl:bg-lul-blau">
+
+                <!-- Overlay version: Blau fades to transparent over the hero (mobile only) -->
+                <div class="pointer-events-none absolute inset-x-0 top-full hidden h-60 bg-linear-to-b from-lul-blau to-transparent group-data-overlay/header:max-xl:block" aria-hidden="true"></div>
+
+                <!-- Logo -->
+                <a href="/" class="block shrink-0" aria-label="L+L Smart Door Solutions – Startseite">
+                    <img src="./assets/images/logo-blau.svg" alt="L+L Smart Door Solutions" width="164" height="47"
+                        class="h-40 w-auto max-[325px]:h-32 xl:h-47 group-data-overlay/header:max-xl:hidden">
+                    <img src="./assets/images/logo.svg" alt="" width="164" height="47"
+                        class="hidden h-40 w-auto max-[325px]:h-32 group-data-overlay/header:max-xl:block">
+                </a>
+
+                <!-- Desktop navigation-->
+                <nav class="ml-auto hidden xl:block" aria-label="Hauptnavigation">
+                    <!--MEGA MENU -->
+                    <ul class="flex items-center gap-30">
+
+                        <!-- ===================== Aufzüge ===================== -->
+                        <li @mouseenter="hoverOpen('aufzuege')" @mouseleave="hoverClose()">
+                            <button type="button" class="group/link inline-flex h-113 cursor-pointer items-center gap-5 t-small fw-500"
+                                    aria-controls="mega-aufzuege" :aria-expanded="(mega === 'aufzuege').toString()" @click="toggleMega('aufzuege')"
+                                    @keyup.tab="keyOpen('aufzuege')" @keydown.tab="tabIntoMega($event, 'aufzuege')">
+                                <span class="relative after:absolute after:inset-x-0 after:-bottom-9 after:h-3 after:origin-center after:scale-x-0 after:bg-lul-cyan after:transition-transform after:duration-250 after:ease-(--lul-ease) group-hover/link:after:scale-x-100 group-focus-visible/link:after:scale-x-100 group-aria-expanded/link:after:scale-x-100 group-data-active/link:after:scale-x-100">Aufzüge</span>
+                                <svg class="h-5 w-9 transition-transform duration-(--lul-dur) group-aria-expanded/link:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                            </button>
+                        </li>
+
+                        <!-- ===================== CNC & Maschinentüren ===================== -->
+                        <li @mouseenter="hoverOpen('cnc')" @mouseleave="hoverClose()">
+                            <button type="button" class="group/link inline-flex h-113 cursor-pointer items-center gap-5 t-small fw-500"
+                                    aria-controls="mega-cnc" :aria-expanded="(mega === 'cnc').toString()" @click="toggleMega('cnc')"
+                                    @keyup.tab="keyOpen('cnc')" @keydown.tab="tabIntoMega($event, 'cnc')">
+                                <span class="relative after:absolute after:inset-x-0 after:-bottom-9 after:h-3 after:origin-center after:scale-x-0 after:bg-lul-cyan after:transition-transform after:duration-250 after:ease-(--lul-ease) group-hover/link:after:scale-x-100 group-focus-visible/link:after:scale-x-100 group-aria-expanded/link:after:scale-x-100 group-data-active/link:after:scale-x-100">CNC & Maschinentüren</span>
+                                <svg class="h-5 w-9 transition-transform duration-(--lul-dur) group-aria-expanded/link:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                            </button>
+                        </li>
+
+                        <!-- ===================== Service ===================== -->
+                        <li @mouseenter="hoverOpen('service')" @mouseleave="hoverClose()">
+                            <button type="button" class="group/link inline-flex h-113 cursor-pointer items-center gap-5 t-small fw-500"
+                                    aria-controls="mega-service" :aria-expanded="(mega === 'service').toString()" @click="toggleMega('service')"
+                                    @keyup.tab="keyOpen('service')" @keydown.tab="tabIntoMega($event, 'service')">
+                                <span class="relative after:absolute after:inset-x-0 after:-bottom-9 after:h-3 after:origin-center after:scale-x-0 after:bg-lul-cyan after:transition-transform after:duration-250 after:ease-(--lul-ease) group-hover/link:after:scale-x-100 group-focus-visible/link:after:scale-x-100 group-aria-expanded/link:after:scale-x-100 group-data-active/link:after:scale-x-100">Service</span>
+                            </button>
+                        </li>
+
+                        <!-- ===================== Blog ===================== -->
+                        <li @mouseenter="hoverOpen('blog')" @mouseleave="hoverClose()">
+                            <button type="button" class="group/link inline-flex h-113 cursor-pointer items-center gap-5 t-small fw-500"
+                                    aria-controls="mega-blog" :aria-expanded="(mega === 'blog').toString()" @click="toggleMega('blog')"
+                                    @keyup.tab="keyOpen('blog')" @keydown.tab="tabIntoMega($event, 'blog')">
+                                <span class="relative after:absolute after:inset-x-0 after:-bottom-9 after:h-3 after:origin-center after:scale-x-0 after:bg-lul-cyan after:transition-transform after:duration-250 after:ease-(--lul-ease) group-hover/link:after:scale-x-100 group-focus-visible/link:after:scale-x-100 group-aria-expanded/link:after:scale-x-100 group-data-active/link:after:scale-x-100">Blog</span>
+                            </button>
+                        </li>
+
+                        <!-- ===================== Unternehmen ===================== -->
+                        <li @mouseenter="hoverOpen('unternehmen')" @mouseleave="hoverClose()">
+                            <button type="button" class="group/link inline-flex h-113 cursor-pointer items-center gap-5 t-small fw-500"
+                                    aria-controls="mega-unternehmen" :aria-expanded="(mega === 'unternehmen').toString()" @click="toggleMega('unternehmen')"
+                                    @keyup.tab="keyOpen('unternehmen')" @keydown.tab="tabIntoMega($event, 'unternehmen')">
+                                <span class="relative after:absolute after:inset-x-0 after:-bottom-9 after:h-3 after:origin-center after:scale-x-0 after:bg-lul-cyan after:transition-transform after:duration-250 after:ease-(--lul-ease) group-hover/link:after:scale-x-100 group-focus-visible/link:after:scale-x-100 group-aria-expanded/link:after:scale-x-100 group-data-active/link:after:scale-x-100">Unternehmen</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- Right: language (desktop), Cyan icons, burger (mobile) -->
+                <div class="ml-auto flex items-center gap-6 sm:gap-10 xl:mr-40 xl:ml-40 xl:gap-20">
+
+                    <div class="relative hidden xl:block" @click.outside="lang = false">
+                        <button type="button" class="group/lang inline-flex cursor-pointer items-center gap-5 text-lul-blau"
+                                aria-controls="lang-menu" :aria-expanded="lang.toString()" @click="lang = !lang; mega = null; search = false">
+                            <svg width="16" height="11" viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>
+                            <span class="sr-only">Sprache: Deutsch</span>
+                            <svg class="h-5 w-9 transition-transform duration-(--lul-dur) group-aria-expanded/lang:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                        </button>
+                        <ul id="lang-menu" class="absolute right-0 top-full z-40 mt-15 min-w-140 bg-lul-weiss py-10 shadow-lul"
+                            x-show="lang" x-transition.opacity x-cloak>
+                            <li><a href="/de" hreflang="de" lang="de" aria-current="true" class="flex px-20 py-5 t-small fw-500 hover:bg-lul-blau-10">Deutsch</a></li>
+                            <li><a href="/en" hreflang="en" lang="en" class="flex px-20 py-5 t-small fw-500 hover:bg-lul-blau-10">English</a></li>
+                        </ul>
+                    </div>
+
+                    <a href="#" aria-label="Downloads / Merkliste"
+                    class="inline-flex size-24 items-center justify-center text-lul-cyan transition-colors duration-(--lul-dur) hover:text-lul-blau">
+                        <svg class="size-20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h11v10a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M7.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5"/></svg>
+                    </a>
+                    <a href="#" aria-label="Mein Konto"
+                    class="inline-flex size-24 items-center justify-center text-lul-cyan transition-colors duration-(--lul-dur) hover:text-lul-blau">
+                        <svg class="size-20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15.834 17.5V15.8333C15.834 14.9493 15.4828 14.1014 14.8576 13.4763C14.2324 12.8512 13.3845 12.5 12.5003 12.5H7.49973C6.61557 12.5 5.76763 12.8512 5.14244 13.4763C4.51725 14.1014 4.16602 14.9493 4.16602 15.8333V17.5M13.3337 5.83333C13.3337 7.67428 11.8412 9.16667 10 9.16667C8.15886 9.16667 6.6663 7.67428 6.6663 5.83333C6.6663 3.99238 8.15886 2.5 10 2.5C11.8412 2.5 13.3337 3.99238 13.3337 5.83333Z"/></svg>
+                    </a>
+                    <button type="button" x-ref="searchBtn" aria-label="Suche öffnen" aria-controls="search-panel" :aria-expanded="search.toString()"
+                            class="inline-flex size-24 cursor-pointer items-center justify-center text-lul-cyan transition-colors duration-(--lul-dur) hover:text-lul-blau"
+                            @click="search = !search; mega = null; lang = false; search && $nextTick(() => $refs.q.focus())">
+                        <svg class="size-20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17.5001 17.5001L13.8835 13.8835M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z"/></svg>
+                    </button>
+
+                    <button type="button" x-ref="burger" aria-label="Menü öffnen" aria-controls="mobile-menu" :aria-expanded="menu.toString()"
+                            class="ml-8 inline-flex h-24 w-30 cursor-pointer sm:ml-14 sm:w-35 flex-col justify-center gap-6 text-lul-blau xl:hidden group-data-overlay/header:max-xl:text-lul-weiss"
+                            @click="menu = true; closeAll(); $nextTick(() => $refs.closeBtn.focus())">
+                        <span class="block h-2 w-full bg-current"></span>
+                        <span class="block h-2 w-full bg-current"></span>
+                    </button>
+                </div>
+
+                <!-- CTA block flush right: 206 × 113 · Cyan · t-button--l (desktop) -->
+                <a href="#" class="hidden h-113 w-206 shrink-0 items-center justify-center bg-lul-cyan t-button t-button--l text-lul-weiss transition-colors duration-(--lul-dur) hover:bg-lul-blau xl:flex">
+                    Angebot anfordern
+                </a>
+
+                <!-- Search panel -->
+                <div id="search-panel" x-ref="searchPanel" class="absolute inset-x-0 top-full border-t border-lul-blau-10 bg-lul-weiss shadow-lul"
+                    x-show="search"
+                    x-transition:enter="transition-[opacity,translate] duration-300 ease-(--lul-ease) motion-reduce:transition-none"
+                    x-transition:enter-start="opacity-0 -translate-y-8"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition-[opacity,translate] duration-200 ease-(--lul-ease) motion-reduce:transition-none"
+                    x-transition:leave-start="opacity-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 -translate-y-8" x-cloak>
+                    <form action="/suche" method="get" role="search" class="container flex flex-col gap-10 py-20 md:flex-row">
+                        <label for="q" class="sr-only">Suchbegriff</label>
+                        <input id="q" x-ref="q" type="search" name="q" placeholder="Wonach suchen Sie?" autocomplete="off"
+                            class="h-55 w-full min-w-0 md:flex-1 border border-lul-grau bg-lul-weiss px-20 t-copy outline-none focus:border-lul-blau">
+                        <button type="submit" class="btn btn--blau max-md:w-full max-md:min-w-0!">Suchen</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ============ Mega menus -->
+            <!-- ===== Aufzüge ===== -->
+            <div id="mega-aufzuege" class="absolute inset-x-0 top-full hidden border-t xl:block border-lul-blau-10 bg-lul-weiss shadow-lul"
+                x-show="mega === 'aufzuege'" @mouseenter="hoverOpen('aufzuege')" @mouseleave="hoverClose()" @keydown.tab="tabInsideMega($event, 'aufzuege')" x-transition.opacity.duration.200ms x-cloak>
+                <div class="flex gap-48 px-64 pt-40 pb-40">
+
+                    <!-- Teaser card: hover = Blau border, title underline, image zoom, ↗ moves -->
+                    <a href="#" class="group/t flex w-[clamp(260px,19.7vw,340px)] shrink-0 flex-col border border-lul-grau transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                        <span class="flex flex-col gap-10 p-20">
+                            <span class="text-h4 text-lul-blau uppercase decoration-1 underline-offset-4 group-hover/t:underline font-ui">Aufzüge</span>
+                            <span class="t-small text-lul-text">Hochwertige Türantriebe, intuitive Steuerungen und bewährte Umbaupakete für alle gängigen Aufzugmodelle.</span>
+                            <span class="mt-5 inline-flex items-center gap-8 t-small fw-600 text-lul-cyan">Alle Lösungen entdecken <span class="arrow arrow--up-right"></span></span>
+                        </span>
+                        <span class="mt-auto block overflow-hidden">
+                            <img src="assets/images/megamenu-aufzug-img.webp" alt="" width="340" height="150" loading="lazy"
+                                class="aspect-340/150 w-full object-cover transition-[scale] duration-(--lul-dur-img) ease-(--lul-ease) group-hover/t:scale-105">
+                        </span>
+                    </a>
+
+                    <!-- Link column: hover = underline, chevron moves 3px right -->
+                    <div class="min-w-0 flex-1">
+                        <span class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Produkte & Lösungen</span>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Produktübersicht</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Türantriebe</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Steuerungen</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Ersatzteile</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Modernisierung / Retrofit</span></a></li>
+                        </ul>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <span class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Planung & Support</span>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Downloads</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Einbauanleitungen</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">FAQ: Aufzugtüren</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Videos & How-Tos</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Referenzen</span></a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Quick access-->
+                    <div class="w-[clamp(320px,24.3vw,420px)] shrink-0 self-start bg-lul-grau-hell p-24 cut-s">
+                        <p class="t-label fw-600">Schnellzugriff</p>
+                        <div class="mt-16 flex flex-col gap-16">
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/search.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Find your Door</span><span class="t-caption text-lul-text-2">Passendes Umbaupaket ermitteln</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/file.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Downloads</span><span class="t-caption text-lul-text-2">Datenblätter und Zertifikate</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/help-circle.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Technische Beratung</span><span class="t-caption text-lul-text-2">Projekt direkt anfragen</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CNC &amp; Maschinentüren ===== -->
+            <div id="mega-cnc" class="absolute inset-x-0 top-full hidden border-t xl:block border-lul-blau-10 bg-lul-weiss shadow-lul"
+                x-show="mega === 'cnc'" @mouseenter="hoverOpen('cnc')" @mouseleave="hoverClose()" @keydown.tab="tabInsideMega($event, 'cnc')" x-transition.opacity.duration.200ms x-cloak>
+                <div class="flex gap-48 px-64 pt-40 pb-40">
+                    <a href="#" class="group/t flex w-[clamp(260px,19.7vw,340px)] shrink-0 flex-col border border-lul-grau transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                        <span class="flex flex-col gap-10 p-20">
+                            <span class="t-h4 decoration-1 underline-offset-4 group-hover/t:underline font-ui uppercase text-lul-blau">CNC & Maschinentüren</span>
+                            <span class="t-small text-lul-text">Zuverlässige Schutz- und Schiebetürantriebe für Werkzeugmaschinen.</span>
+                            <span class="mt-5 inline-flex items-center gap-8 t-small fw-600 text-lul-cyan">Systeme vergleichen <span class="arrow arrow--up-right"></span></span>
+                        </span>
+                        <span class="mt-auto block overflow-hidden">
+                            <img src="assets/images/megamenu-CNC-img.webp" alt="" width="340" height="150" loading="lazy"
+                                class="aspect-340/150 w-full object-cover transition-[scale] duration-(--lul-dur-img) ease-(--lul-ease) group-hover/t:scale-105">
+                        </span>
+                    </a>
+                    <div class="min-w-0 flex-1">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Produkte & Lösungen</p>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Produktübersicht</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Schutztürantriebe</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">CNC-Steuerungen</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Schnittstellen & Bussysteme</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Sonderlösungen</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Planung & Integration</p>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Projektunterstützung</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Downloads & CAD-Daten</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Technische Dokumentation</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Kundenreferenzen</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Sicherheitszertifikate</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="w-[clamp(320px,24.3vw,420px)] shrink-0 self-start bg-lul-grau-hell p-24 cut-s">
+                        <p class="t-label fw-600">Projektplanung</p>
+                        <div class="mt-16 flex flex-col gap-16">
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/file.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Technische Anfrage</span><span class="t-caption text-lul-text-2">Sonderlösung direkt spezifizieren</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/file.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Downloads & CAD</span><span class="t-caption text-lul-text-2">3D-Daten zur Integration laden</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-transparent bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/help-circle.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Integration-Support</span><span class="t-caption text-lul-text-2">Hilfe bei Planung & Montage</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Service ===== -->
+            <div id="mega-service" class="absolute inset-x-0 top-full hidden border-t xl:block border-lul-blau-10 bg-lul-weiss shadow-lul"
+                x-show="mega === 'service'" @mouseenter="hoverOpen('service')" @mouseleave="hoverClose()" @keydown.tab="tabInsideMega($event, 'service')" x-transition.opacity.duration.200ms x-cloak>
+                <div class="grid grid-cols-3 gap-48 px-64 pt-40 pb-60">
+
+                    <!-- Beratung & Support: link column -->
+                    <div class="min-w-0">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Beratung & Support</p>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Technische Fachberatung</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Einbau-Support vor Ort</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Inbetriebnahme-Unterstützung</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Lieferzeiten & Warenverfügbarkeit</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Schulungen & Webinare</span></a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Direkt Kontakt aufnehmen -->
+                    <div class="min-w-0 px-16">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Direkt Kontakt aufnehmen</p>
+                        <div class="mt-20 flex flex-col gap-10">
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-lul-grau bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/phone.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Rückruf anfordern</span><span class="t-caption text-lul-text-2">Wir melden uns zum Wunschtermin</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-lul-grau bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/file.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Technische Anfrage</span><span class="t-caption text-lul-text-2">Schnelle Bearbeitung Ihres Anliegens</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                            <a href="#" class="group/q flex h-72 items-center gap-16 border border-lul-grau bg-lul-weiss px-16 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:border-lul-blau">
+                                <span class="flex size-40 shrink-0 items-center justify-center rounded-full bg-lul-cyan/10 text-lul-blau transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/q:bg-lul-cyan"><img src="assets/images/user.svg" alt="" width="18" height="18" class="w-18"></span>
+                                <span class="flex min-w-0 flex-col gap-5"><span class="t-label fw-600">Ansprechpartner finden</span><span class="t-caption text-lul-text-2">Ihre Ansprechpartner nach Regionen</span></span>
+                                <span class="arrow arrow--right ml-auto size-16 text-lul-cyan"></span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Wissen & Hilfe: link column -->
+                    <div class="min-w-0">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Wissen & Hilfe</p>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Häufig gestellte Fragen (FAQ)</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Zentrales Downloadcenter</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Einbauvideos & Tutorials</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Normen & Richtlinien</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Gewährleistungsabwicklung</span></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Blog ===== -->
+            <div id="mega-blog" class="absolute inset-x-0 top-full hidden border-t xl:block border-lul-blau-10 bg-lul-weiss shadow-lul"
+                x-show="mega === 'blog'" @mouseenter="hoverOpen('blog')" @mouseleave="hoverClose()" @keydown.tab="tabInsideMega($event, 'blog')" x-transition.opacity.duration.200ms x-cloak>
+                <div class="flex px-64 pt-40 pb-40">
+
+                    <!-- Categories: t-small 500 (active = 600), hover = row background Blau-10. Divider on the right -->
+                    <div class="min-w-0 flex-1 border-r border-lul-grau pr-30">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Kategorien</p>
+                        <ul class="mt-20 flex flex-col">
+                            <li><a href="#" aria-current="page" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">Alle Beiträge</a></li>
+                            <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">Aufzüge</a></li>
+                            <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">CNC & Maschinentüren</a></li>
+                            <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">Retrofit & Modernisierung</a></li>
+                            <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">Use Cases & Fachwissen</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Aktuelle Beiträge: 2 post cards (504 wide at 1728), Grau hell, image 180 high with corner cut.
+                        Hover = image zoom, title underline -->
+                    <div class="w-[clamp(660px,59.5vw,1028px)] shrink-0 pl-30">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Aktuelle Beiträge</p>
+                        <div class="mt-20 grid grid-cols-2 gap-20">
+                            <a href="#" class="card-hover flex flex-col bg-lul-grau-hell">
+                                <div class="card-hover__media cut-s"><img src="assets/images/megamenu-blog1.webp" alt="" loading="lazy" class="block h-180 w-full object-cover"></div>
+                                <div class="flex flex-col gap-10 p-20">
+                                    <p class="flex items-center justify-between gap-10"><span class="t-tag">Aufzüge</span><time class="t-caption text-lul-text-2" datetime="2026-08-27">27.08.2026</time></p>
+                                    <span class="card-hover__title t-h4 block">Modernisierung statt Komplettaustausch: Warum sich ein Retrofit lohnt</span>
+                                    <p class="t-small text-lul-text">Die Modernisierung alter Türantriebe spart Zeit, Ressourcen und Kosten. Erfahren Sie, warum die Umrüstung mit unseren cleveren TSG-Paketen die beste Entscheidung ist.</p>
+                                </div>
+                            </a>
+                            <a href="#" class="card-hover flex flex-col bg-lul-grau-hell">
+                                <div class="card-hover__media cut-s"><img src="assets/images/megamenu-blog2.webp" alt="" loading="lazy" class="block h-180 w-full object-cover"></div>
+                                <div class="flex flex-col gap-10 p-20">
+                                    <p class="flex items-center justify-between gap-10"><span class="t-tag">CNC</span><time class="t-caption text-lul-text-2" datetime="2026-08-15">15.08.2026</time></p>
+                                    <span class="card-hover__title t-h4 block">Systemintegration bei CNC-Maschinentüren: Ein Praxisbeispiel</span>
+                                    <p class="t-small text-lul-text">Schutztüren an Bearbeitungszentren müssen hochpräzise, sicher und extrem langlebig funktionieren. Eine Fallstudie über unsere integrierte Steuerung.</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Unternehmen ===== -->
+            <div id="mega-unternehmen" class="absolute inset-x-0 top-full hidden border-t xl:block border-lul-blau-10 bg-lul-weiss shadow-lul"
+                x-show="mega === 'unternehmen'" @mouseenter="hoverOpen('unternehmen')" @mouseleave="hoverClose()" @keydown.tab="tabInsideMega($event, 'unternehmen')" x-transition.opacity.duration.200ms x-cloak>
+                <div class="flex px-64 pt-40 pb-40">
+
+                    <!-- Link list left + secondary links. Divider on the right -->
+                    <div class="flex min-w-0 flex-1 flex-col border-r border-lul-grau pr-30">
+                        <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan fw-600">Über Langer & Laumann</p>
+                        <ul class="mt-20 flex flex-col gap-8">
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Über uns</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Geschichte & Werte</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Standort Steinfurt</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Team & Ansprechpartner</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Karriere</span></a></li>
+                            <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) ease-(--lul-ease) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M2.25 7.5L3.75 5L2.25 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="decoration-1 underline-offset-4 group-hover/c:underline">Ausbildung</span></a></li>
+                        </ul>
+
+                        <!-- Secondary links: caption, grey, underlined -->
+                        <ul class="mt-30 flex flex-wrap gap-x-20 gap-y-10">
+                            <li><a href="#" class="t-caption text-lul-blau/50 underline underline-offset-2 transition-colors duration-(--lul-dur) hover:text-lul-blau">Nachhaltigkeit</a></li>
+                            <li><a href="#" class="t-caption text-lul-blau/50 underline underline-offset-2 transition-colors duration-(--lul-dur) hover:text-lul-blau">Presse & Medien</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Career teaser: image (corner cut) + eyebrow + title + text + link.
+                        Hover = title underline, image zoom -->
+                    <a href="#" class="group/t flex w-[clamp(640px,55vw,950px)] shrink-0 items-center gap-30 self-start pl-30">
+                        <span class="block w-[42%] shrink-0 cut-s overflow-hidden">
+                            <img src="assets/images/megamenu-unternehmen.webp" alt="" loading="lazy"
+                                class="aspect-32/25 w-full object-cover transition-[scale] duration-(--lul-dur-img) ease-(--lul-ease) group-hover/t:scale-105">
+                        </span>
+                        <span class="flex min-w-0 flex-col items-start gap-10">
+                            <span class="eyebrow">Zukunft mitgestalten</span>
+                            <span class="t-h4 decoration-1 underline-offset-4 group-hover/t:underline">Karriere bei Langer & Laumann – Werde Teil unseres Teams</span>
+                            <span class="t-small text-lul-text">Wir wachsen dynamisch und suchen leidenschaftliche Ingenieure, Techniker und Spezialisten, die mit uns intelligente Türantriebslösungen der nächsten Generation bauen wollen.</span>
+                            <span class="mt-5 inline-flex items-center gap-8 t-small fw-600 text-lul-cyan">
+                                Offene Stellen ansehen
+                                <svg class="size-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg>
+                            </span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ============ Mobile menu (below 1280px) ============ -->
+            <div id="mobile-menu" x-ref="mobileMenu" @click="$event.target.closest('a[href]') && (menu = false)" class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menü"
+                x-show="menu" x-transition:leave="duration-300" x-cloak>
+
+                <!-- Backdrop (tablet) -->
+                <div class="absolute inset-0 bg-lul-blau-10 backdrop-blur-xl" aria-hidden="true" @click="menu = false"
+                    x-show="menu" x-transition.opacity.duration.300ms></div>
+
+                <!-- Panel -->
+                <div class="absolute inset-y-0 right-0 flex w-full flex-col overflow-y-auto bg-lul-weiss shadow-lul md:max-w-480" @keydown.tab="trap($event, $el)"
+                    x-show="menu"
+                    x-transition:enter="transition-transform duration-300 ease-(--lul-ease)"
+                    x-transition:enter-start="translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transition-transform duration-300 ease-(--lul-ease)"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="translate-x-full">
+
+                    <!-- Head: logo + close -->
+                    <div class="sticky top-0 z-1 flex h-80 shrink-0 items-center justify-between border-b border-lul-blau-10 bg-lul-weiss px-30 md:px-40">
+                        <a href="/" aria-label="L+L Smart Door Solutions – Startseite">
+                            <img src="./assets/images/logo-blau.svg" alt="L+L Smart Door Solutions" width="164" height="47" class="h-40 w-auto">
+                        </a>
+                        <button type="button" x-ref="closeBtn" aria-label="Menü schließen" @click="menu = false"
+                                class="inline-flex size-40 cursor-pointer items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau outline-offset-2 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-cyan hover:text-lul-weiss focus-visible:outline-2 focus-visible:outline-lul-cyan">
+                            <svg class="size-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Navigation -->
+                    <nav class="px-30 md:px-40" aria-label="Hauptnavigation mobil">
+                        <ul>
+
+                            <!-- Aufzüge -->
+                            <li class="border-b border-lul-grau">
+                                <button type="button" class="group/m flex w-full cursor-pointer items-center justify-between gap-20 py-20 text-left t-h4"
+                                        aria-controls="m-sub-aufzuege" :aria-expanded="(sub === 'aufzuege').toString()" @click="sub = sub === 'aufzuege' ? null : 'aufzuege'">
+                                    Aufzüge
+                                    <span class="flex size-32 shrink-0 items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau transition-colors duration-(--lul-dur) group-aria-expanded/m:bg-lul-cyan group-aria-expanded/m:text-lul-weiss">
+                                        <svg class="h-5 w-9 transition-transform duration-300 ease-(--lul-ease) group-aria-expanded/m:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                                    </span>
+                                </button>
+                                <div id="m-sub-aufzuege" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-(--lul-ease) data-open:grid-rows-[1fr]"
+                                    :data-open="sub === 'aufzuege'" :inert="sub !== 'aufzuege'">
+                                    <div class="min-h-0 overflow-hidden">
+                                        <div class="flex flex-col gap-30 pb-30">
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Produkte & Lösungen</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Produktübersicht</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Türantriebe</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Steuerungen</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Ersatzteile</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Modernisierung / Retrofit</a></li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Planung & Support</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Downloads</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Einbauanleitungen</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>FAQ: Aufzugtüren</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Videos & How-Tos</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Referenzen</a></li>
+                                                </ul>
+                                            </div>
+                                            <a href="#" class="link t-small fw-600 text-lul-cyan">Alle Lösungen entdecken <span class="arrow arrow--right"></span></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- CNC & Maschinentüren -->
+                            <li class="border-b border-lul-grau">
+                                <button type="button" class="group/m flex w-full cursor-pointer items-center justify-between gap-20 py-20 text-left t-h4"
+                                        aria-controls="m-sub-cnc" :aria-expanded="(sub === 'cnc').toString()" @click="sub = sub === 'cnc' ? null : 'cnc'">
+                                    CNC & Maschinentüren
+                                    <span class="flex size-32 shrink-0 items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau transition-colors duration-(--lul-dur) group-aria-expanded/m:bg-lul-cyan group-aria-expanded/m:text-lul-weiss">
+                                        <svg class="h-5 w-9 transition-transform duration-300 ease-(--lul-ease) group-aria-expanded/m:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                                    </span>
+                                </button>
+                                <div id="m-sub-cnc" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-(--lul-ease) data-open:grid-rows-[1fr]"
+                                    :data-open="sub === 'cnc'" :inert="sub !== 'cnc'">
+                                    <div class="min-h-0 overflow-hidden">
+                                        <div class="flex flex-col gap-30 pb-30">
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Produkte & Lösungen</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Schutztürantriebe</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Schiebetürantriebe</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Steuerungen</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Nachrüstung</a></li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Planung & Support</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Systemvergleich</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Downloads</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>FAQ: Maschinentüren</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Referenzen</a></li>
+                                                </ul>
+                                            </div>
+                                            <a href="#" class="link t-small fw-600 text-lul-cyan">Systeme vergleichen <span class="arrow arrow--right"></span></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Service -->
+                            <li class="border-b border-lul-grau">
+                                <button type="button" class="group/m flex w-full cursor-pointer items-center justify-between gap-20 py-20 text-left t-h4"
+                                        aria-controls="m-sub-service" :aria-expanded="(sub === 'service').toString()" @click="sub = sub === 'service' ? null : 'service'">
+                                    Service
+                                    <span class="flex size-32 shrink-0 items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau transition-colors duration-(--lul-dur) group-aria-expanded/m:bg-lul-cyan group-aria-expanded/m:text-lul-weiss">
+                                        <svg class="h-5 w-9 transition-transform duration-300 ease-(--lul-ease) group-aria-expanded/m:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                                    </span>
+                                </button>
+                                <div id="m-sub-service" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-(--lul-ease) data-open:grid-rows-[1fr]"
+                                    :data-open="sub === 'service'" :inert="sub !== 'service'">
+                                    <div class="min-h-0 overflow-hidden">
+                                        <div class="flex flex-col gap-30 pb-30">
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Beratung & Support</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Technische Fachberatung</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Einbau-Support vor Ort</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Inbetriebnahme-Unterstützung</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Lieferzeiten & Warenverfügbarkeit</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Schulungen & Webinare</a></li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Wissen & Hilfe</p>
+                                                <ul class="mt-15 flex flex-col gap-8">
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Häufig gestellte Fragen (FAQ)</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Zentrales Downloadcenter</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Einbauvideos & Tutorials</a></li>
+                                                    <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Normen & Richtlinien</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Blog -->
+                            <li class="border-b border-lul-grau">
+                                <button type="button" class="group/m flex w-full cursor-pointer items-center justify-between gap-20 py-20 text-left t-h4"
+                                        aria-controls="m-sub-blog" :aria-expanded="(sub === 'blog').toString()" @click="sub = sub === 'blog' ? null : 'blog'">
+                                    Blog
+                                    <span class="flex size-32 shrink-0 items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau transition-colors duration-(--lul-dur) group-aria-expanded/m:bg-lul-cyan group-aria-expanded/m:text-lul-weiss">
+                                        <svg class="h-5 w-9 transition-transform duration-300 ease-(--lul-ease) group-aria-expanded/m:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                                    </span>
+                                </button>
+                                <div id="m-sub-blog" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-(--lul-ease) data-open:grid-rows-[1fr]"
+                                    :data-open="sub === 'blog'" :inert="sub !== 'blog'">
+                                    <div class="min-h-0 overflow-hidden">
+                                        <div class="pb-30">
+                                            <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Kategorien</p>
+                                            <ul class="mt-15 flex flex-col">
+                                                <li><a href="#" aria-current="page" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) hover:bg-lul-blau-10 aria-[current=page]:font-semibold">Alle Beiträge</a></li>
+                                                <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) hover:bg-lul-blau-10">Aufzüge</a></li>
+                                                <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) hover:bg-lul-blau-10">CNC & Maschinentüren</a></li>
+                                                <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) hover:bg-lul-blau-10">Retrofit & Modernisierung</a></li>
+                                                <li><a href="#" class="flex min-h-36 items-center px-10 t-small fw-500 transition-colors duration-(--lul-dur) hover:bg-lul-blau-10">Use Cases & Fachwissen</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Unternehmen -->
+                            <li class="border-b border-lul-grau">
+                                <button type="button" class="group/m flex w-full cursor-pointer items-center justify-between gap-20 py-20 text-left t-h4"
+                                        aria-controls="m-sub-unternehmen" :aria-expanded="(sub === 'unternehmen').toString()" @click="sub = sub === 'unternehmen' ? null : 'unternehmen'">
+                                    Unternehmen
+                                    <span class="flex size-32 shrink-0 items-center justify-center rounded-full bg-lul-blau-10 text-lul-blau transition-colors duration-(--lul-dur) group-aria-expanded/m:bg-lul-cyan group-aria-expanded/m:text-lul-weiss">
+                                        <svg class="h-5 w-9 transition-transform duration-300 ease-(--lul-ease) group-aria-expanded/m:rotate-180" viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg>
+                                    </span>
+                                </button>
+                                <div id="m-sub-unternehmen" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-(--lul-ease) data-open:grid-rows-[1fr]"
+                                    :data-open="sub === 'unternehmen'" :inert="sub !== 'unternehmen'">
+                                    <div class="min-h-0 overflow-hidden">
+                                        <div class="pb-30">
+                                            <p class="t-label after:mt-8 after:block after:h-2 after:w-40 after:bg-lul-cyan">Über Langer & Laumann</p>
+                                            <ul class="mt-15 flex flex-col gap-8">
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Über uns</a></li>
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Geschichte & Werte</a></li>
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Standort Steinfurt</a></li>
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Team & Ansprechpartner</a></li>
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Karriere</a></li>
+                                                <li><a href="#" class="group/c inline-flex min-h-26 items-center gap-8 t-small fw-500"><svg class="h-10 w-6 shrink-0 text-lul-cyan transition-transform duration-(--lul-dur) group-hover/c:translate-x-3" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>Ausbildung</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- Footer: CTA, contact, language -->
+                    <div class="mt-auto flex flex-col gap-30 bg-lul-grau-hell px-30 py-30 md:px-40">
+                        <a href="#" class="btn btn--big btn--cyan w-full">Angebot anfordern</a>
+
+                        <address class="flex flex-col gap-10 not-italic">
+                            <a href="tel:+492552927910" class="inline-flex items-center gap-10 t-small fw-500">
+                                <svg class="size-16 shrink-0 text-lul-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+                                +49 2552 927910
+                            </a>
+                            <a href="mailto:info@lul-ing.de" class="inline-flex items-center gap-10 t-small fw-500">
+                                <svg class="size-16 shrink-0 text-lul-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>
+                                info@lul-ing.de
+                            </a>
+                            <span class="inline-flex items-center gap-10 t-caption">
+                                <svg class="size-16 shrink-0 text-lul-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                Mo–Do / 8:00–16:45, Fr / 8:00–15:00
+                            </span>
+                        </address>
+
+                        <ul class="flex gap-10" aria-label="Sprache">
+                            <li><a href="/de" hreflang="de" lang="de" aria-current="true" class="chip is-active">Deutsch</a></li>
+                            <li><a href="/en" hreflang="en" lang="en" class="chip">English</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+<!-- Header Ends -->
+
+        <!--  Ticker Module -->
+        <!-- Mobile/tablet -->
+        <div class="relative z-10 hidden md:flex items-center h-31 overflow-hidden bg-lul-cyan max-xl:top-80" x-data="{ text: 'Siemens Sidoor Ersatz durch TSO V4 – Modernisieren Sie Ihren Türantrieb.', count: 8 }">
+            <span class="sr-only" x-text="text"></span>
+            <div class="flex w-max animate-ticker motion-reduce:animate-none" aria-hidden="true">
+                <template x-for="group in 2">
+                    <div class="flex gap-40 pr-40">
+                        <template x-for="i in count">
+                            <span class="t-tag text-lul-blau whitespace-nowrap" x-text="text"></span>
+                        </template>
+                    </div>
+                </template>
+            </div>
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-102 bg-linear-to-r from-lul-cyan to-transparent"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-102 bg-linear-to-l from-lul-cyan to-transparent"></div>
+        </div>
+        <!-- Ticker Ends -->
+
+    <!-- Main Starts-->
+     <main id="main">
+        <!-- Hero banner layout A-->
+        <!-- Mobile -->
+        <section class="ctm_sec flex flex-col pt-80 lg:flex-row lg:min-h-792 lg:items-center lg:pt-0 lg:pb-120"
+                 x-data="{
+                     playing: false,
+                     started: false,
+                     toggle() { const v = this.$refs.video; v.paused ? v.play() : v.pause(); }
+                 }">
+
+            <!-- Video -->
+            <div class="sec_bg max-lg:relative max-lg:z-0 max-lg:h-[66.667vw] max-lg:overflow-hidden lg:left-auto lg:w-[56%]">
+                <video x-ref="video" muted loop playsinline preload="none"
+                       poster="assets/images/hero-video-poster.webp"
+                       class="object-[center_70%]"
+                       @play="playing = true; started = true" @pause="playing = false"
+                       aria-label="Video: Türantrieb von Langer & Laumann">
+                    <source src="assets/images/LUL-Bildweld.mp4" type="video/mp4">
+                </video>
+                <!-- LCP: poster  -->
+                <img src="assets/images/hero-video-poster.webp" alt="" width="1176" height="1756" fetchpriority="high" decoding="async"
+                     class="absolute inset-0 object-[center_70%]" x-show="!started">
+
+                <!-- Desktop(--lul-img-fade)  -->
+                <div class="absolute inset-y-0 left-0 hidden w-2/5 bg-img-fade surface-lul-weiss lg:block" aria-hidden="true"></div>
+            </div>
+
+            <div class="flex w-full flex-col lg:container">
+                <div class="row cols_1 flex-1 lg:pl-[clamp(0px,4.17vw,72px)]">
+                    <div class="col h-full px-23 pt-30 pb-60 lg:max-w-449 lg:px-0 lg:py-80">
+
+                        <h1 class="t-h1">Für jede Tür die richtige Lösung.</h1>
+
+                        <!-- Lead -->
+                        <div class="free_text t-lead max-w-419 text-lul-text">
+                            <p>Für Ihren Türantrieb das passende Umbaupaket – <strong>schnell, kostenlos und unverbindlich.</strong></p>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex flex-col gap-10 max-lg:mt-auto md:flex-row">
+                            <a href="#" class="btn btn--blau w-full md:w-fit">Angebot anfordern</a>
+                            <a href="#" class="btn btn--cyan w-full md:w-fit">Produkte entdecken</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Play / pause button -->
+            <button type="button" @click="toggle()"
+                    :aria-label="playing ? 'Video pausieren' : 'Video abspielen'" :aria-pressed="playing.toString()"
+                    class="group/play absolute top-[calc(80px+33.333vw)] left-1/2 z-2 inline-flex size-56 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-lul-text/70 text-lul-weiss outline-offset-4 transition-colors duration-(--lul-dur) ease-(--lul-ease) hover:bg-lul-text/90 focus-visible:outline-2 focus-visible:outline-lul-cyan lg:top-[calc(50%-60px)] lg:left-[72%] lg:size-64">
+                <!-- Play -->
+                <svg x-show="!playing" class="ml-3 size-22 lg:size-24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+                <!-- Pause -->
+                <svg x-show="playing" x-cloak class="size-20 lg:size-22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+        </section>
+        <!-- Hero banner Ends -->
+
+        <!-- Module-12 -->
+        <section class="ctm_sec" aria-label="Schnelleinstieg">
+            <div class="container">
+                <div class="row cols_1">
+                    <div class="col">
+                        <div class="component relative z-2 lg:-mt-120">
+                            <ul class="flex flex-col gap-tiles lg:flex-row">
+                                <li class="lg:w-[clamp(240px,24.9vw,430px)]">
+                                    <a href="#" class="group/jt flex flex-col cut-s">
+                                        <span class="relative hidden h-166 overflow-hidden lg:block">
+                                            <img src="assets/images/module-12-img-1.webp" width="575" height="350" alt="" loading="lazy" class="size-full object-cover">
+                                            <div class="overlay bg-[#0000001A] z-10"></div>
+                                        </span>
+                                        <span class="flex h-80 items-center justify-between sm:justify-center gap-10 bg-lul-blau px-20 text-center transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/jt:bg-lul-cyan lg:h-99">
+                                            <span class="t-h5 text-lul-weiss">Aktuelle News</span>
+                                            <span class="arrow arrow--up-right size-14 text-lul-weiss"></span>
+                                        </span>
+                                    </a>
+                                </li>
+
+                                <li class="lg:w-[clamp(240px,24.9vw,430px)]">
+                                    <a href="#" class="group/jt flex flex-col cut-s">
+                                        <span class="relative hidden h-166 overflow-hidden lg:block">
+                                            <img src="assets/images/module-12-img-1.webp" width="575" height="350" alt="" loading="lazy" class="size-full object-cover">
+                                             <div class="overlay bg-[#0000001A] z-10"></div>
+                                        </span>
+                                        <span class="flex h-80 items-center justify-between sm:justify-center gap-10 bg-lul-blau px-20 text-center transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/jt:bg-lul-cyan lg:h-99">
+                                            <span class="t-h5 text-lul-weiss">Lösungen für Aufzüge</span>
+                                            <span class="arrow arrow--up-right size-14 text-lul-weiss"></span>
+                                        </span>
+                                    </a>
+                                </li>
+
+                                <li class="lg:w-[clamp(240px,24.9vw,430px)]">
+                                    <a href="#" class="group/jt flex flex-col cut-s">
+                                        <span class="relative hidden h-166 overflow-hidden lg:block">
+                                            <img src="assets/images/module-12-img-3.png" width="430" height="641" alt="" loading="lazy" class="size-full object-cover">
+                                             <div class="overlay bg-[#0000001A] z-10"></div>
+                                        </span>
+                                        <span class="flex h-80 items-center justify-between sm:justify-center gap-10 bg-lul-blau px-20 text-center transition-colors duration-(--lul-dur) ease-(--lul-ease) group-hover/jt:bg-lul-cyan lg:h-99">
+                                            <span class="t-h5 text-lul-weiss">Lösungen für CNC & Maschinentüren</span>
+                                            <span class="arrow arrow--up-right size-14 text-lul-weiss"></span>
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                         
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Module 12 -->
+
+        <!--  Text 2-spaltig  Module -->
+        <section class="ctm_sec my-sec-lg">
+            <div class="container">
+                <div class="row cols_1">
+                    <div class="col">
+                        <div class="component grid lg:grid-cols-[var(--indent)_1fr]">
+                            <div class="not-md:hidden not-lg:mb-20">
+                                <span class="eyebrow mb-20 md:mb-0">Über uns</span>
+                            </div>
+                            <div>
+                                <h2 class="t-h2 max-w-684 mb-30">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor</h2>
+                                <div class="grid gap-20 md:grid-cols-[repeat(2,minmax(0,500px))] md:gap-40">
+                                     <div>
+                                        <p>Wer einen Aufzug reparieren oder modernisieren muss, will nicht lange warten, sondern braucht das passende System schnell und zuverlässig. Genau dafür haben wir mehr als 500 Umbaupakete entwickelt. Ob TK Elevator, OTIS, KONE oder Schindler: Für alle gängigen Türtypen gibt es bei uns die richtige Lösung.</p>
+                                     </div>
+                                     <div>
+                                        <p>Wer einen Aufzug reparieren oder modernisieren muss, will nicht lange warten, sondern braucht das passende System schnell und zuverlässig. Genau dafür haben wir mehr als 500 Umbaupakete entwickelt. Ob TK Elevator, OTIS, KONE oder Schindler: Für alle gängigen Türtypen gibt es bei uns die richtige Lösung.</p>
+                                     </div>
+
+                                </div>
+                                 <div class="flex flex-col gap-30 mt-60 md:flex-row md:justify-between md:items-center flex-wrap">
+                                    <div class="flex flex-wrap gap-40 items-center">
+                                        <a href="#">
+                                            <img src="assets/images/tke-logo.svg" alt="TK Elevator Umbaupakete" width="50" height="21" loading="lazy" decoding="async">
+                                        </a>
+                                        <a href="#">
+                                            <img src="assets/images/Otis_logo.svg" alt="OTIS Umbaupakete" width="64" height="21" loading="lazy" decoding="async">
+                                        </a>
+                                        <a href="#">
+                                            <img src="assets/images/Kone_Logo.svg" alt="KONE Umbaupakete" width="55" height="21" loading="lazy" decoding="async">
+                                        </a>
+                                        <a href="#">
+                                            <img src="assets/images/schindle.svg" alt="Schindler Umbaupakete" width="39" height="34" loading="lazy" decoding="async">
+                                        </a>
+                                    </div>
+                                    <div class="flex flex-col gap-10 md:flex-row md:gap-18 not-md:hidden">
+                                        <a href="#" class="btn btn--outline w-full md:w-fit">
+                                            PRODUKTE ENTDECKEN
+                                        </a>
+                                        <a href="#" class="btn btn--blau w-full md:w-fit ">
+                                           Angebot ANFORDERN
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+      
+        </section>
+        <!-- Text 2-spaltig  Module Ends -->
+
+        <!-- Keyfacts Module Starts -->
+        <section class="ctm_sec  my-sec-lg">
+            <div class="container">
+                <div class="row cols_1">
+                    <div class="col">
+                       <div class="component">
+                            <ul class="grid grid-cols-2 gap-x-20 gap-y-40 py-60 md:py-sec-lg border-t border-[#979797] tab:grid-cols-3 xl:flex xl:justify-between xl:gap-40">
+                            <li>
+                                <a href="#" class="group flex flex-col items-center text-center xl:items-start xl:text-left">
+                                    <span class="flex h-60 tab:h-80 items-end justify-center font-display text-[60px] tab:text-[75px] leading-none text-lul-cyan">500+</span>
+                                    <span class="mt-4 font-display uppercase text-[20px]/[24px] tab:text-[28px]/[34px] text-lul-blau xl:whitespace-nowrap underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--lul-dur) group-hover:decoration-current group-focus-visible:decoration-current">Lösungen</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="group flex flex-col items-center text-center">
+                                    <span class="flex h-60 tab:h-80 items-end justify-center"><img src="assets/images/keyfacts-icon1.svg" alt="" width="70" height="60" loading="lazy" decoding="async" class="h-48 tab:h-60 w-auto"></span>
+                                    <span class="mt-4 font-display uppercase text-[20px]/[24px] tab:text-[28px]/[34px] text-lul-blau xl:whitespace-nowrap underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--lul-dur) group-hover:decoration-current group-focus-visible:decoration-current">Schnelle Lieferzeiten</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="group flex flex-col items-center text-center">
+                                    <span class="flex h-60 tab:h-80 items-end justify-center"><img src="assets/images/keyfacts-icon2.svg" alt="" width="59" height="60" loading="lazy" decoding="async" class="h-48 tab:h-60 w-auto"></span>
+                                    <span class="mt-4 font-display uppercase text-[20px]/[24px] tab:text-[28px]/[34px] text-lul-blau xl:whitespace-nowrap underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--lul-dur) group-hover:decoration-current group-focus-visible:decoration-current">Einfache Installation</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="group flex flex-col items-center text-center">
+                                    <span class="flex h-60 tab:h-80 items-end justify-center"><img src="assets/images/keyfacts-icon3.svg" alt="" width="58" height="52" loading="lazy" decoding="async" class="h-48 tab:h-60 w-auto"></span>
+                                    <span class="mt-4 font-display uppercase text-[20px]/[24px] tab:text-[28px]/[34px] text-lul-blau xl:whitespace-nowrap underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--lul-dur) group-hover:decoration-current group-focus-visible:decoration-current">Ein Foto genügt</span>
+                                    <span class="font-display uppercase text-[16px]/[23px] text-lul-blau">Wir erstellen ein Angebot</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="group flex flex-col items-center text-center">
+                                    <span class="flex h-60 tab:h-80 items-end justify-center"><img src="assets/images/keyfacts-icon4.svg" alt="" width="55" height="61" loading="lazy" decoding="async" class="h-48 tab:h-60 w-auto"></span>
+                                    <span class="mt-4 font-display uppercase text-[20px]/[24px] tab:text-[28px]/[34px] text-lul-blau xl:whitespace-nowrap underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--lul-dur) group-hover:decoration-current group-focus-visible:decoration-current">Exzellenter Support</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <div class="relative h-14" aria-hidden="true">
+                            <span class="absolute bottom-0 left-0 right-24 h-px bg-lul-grau"></span>
+                            <span class="absolute bottom-0 right-0 size-14 bg-lul-blau [clip-path:polygon(0_0,100%_0,100%_100%)]"></span>
+                        </div>
+                       </div> 
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Keyfacts Module Ends -->
+
+        <!--  Teaserkacheln (Case Studies) Starts-->
+        <section class="ctm_sec my-sec-lg" >
+            <div class="container">
+                <div class="row cols_1">
+                    <div class="col">
+                        <div classs="component relative overflow-hidden">
+                            <div class="overflow-x-clip z-10" x-data="dragSlider" @resize.window.debounce.100ms="sync()">
+                    
+                            <!-- Head -->
+                            <div class="grid lg:grid-cols-[var(--indent)_1fr] mb-40 md:mb-60">
+                                <div class="mb-20 lg:mb-0">
+                                    <span class="eyebrow">Case Studies</span>
+                                </div>
+                                <h2 class="t-h2">Was unsere Kunden begeistert.</h2>
+                            </div>
+
+                            <!-- small title -->
+                             <span class="block md:hidden t-small mb-20 fw-600">Aktuelle Projekte</span>
+                            <!-- Slider -->
+                            <ul x-ref="track" aria-label="Case Studies"
+                                class="bleed relative flex gap-20 md:gap-34 overflow-x-auto overscroll-x-contain
+                                       pl-[calc(50vw-50%)] lg:pl-[calc(50vw-50%+var(--indent))] pr-[calc(50vw-50%)]
+                                       scrollbar-none [&::-webkit-scrollbar]:hidden"
+                                :class="drag ? 'cursor-grabbing select-none' : 'snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto cursor-grab'"
+                                @pointerdown="down($event)" @pointermove="move($event)"
+                                @pointerup="up()" @pointercancel="up()" @lostpointercapture="up()"
+                                @click.capture="if (moved) { $event.preventDefault(); moved = false }">
+                                <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img1.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/Otis_logo-white.svg" width="101" height="34" alt="OTIS" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        <span class="absolute top-10 left-10 rounded-[5px] bg-[#AAF2AA] px-6 py-2 t-caption fw-500 uppercase text-lul-blau">Neu</span>
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img2.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/tke_logo-white.svg" width="107" height="36" alt="TK Elevator" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img3.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/kono_logo-white.svg" width="94" height="36" alt="KONE" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                 <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img1.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/Otis_logo-white.svg" width="101" height="34" alt="OTIS" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        <span class="absolute top-10 left-10 rounded-[5px] bg-[#AAF2AA] px-6 py-2 t-caption fw-500 uppercase text-lul-blau">Neu</span>
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img2.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/tke_logo-white.svg" width="107" height="36" alt="TK Elevator" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="w-280 md:w-368 shrink-0 snap-start">
+                                    <a href="#" class="card-hover" draggable="false">
+                                        <div class="card-hover__media cut-s relative isolate h-320 md:h-419">
+                                            <img src="assets/images/case-study-img3.png" alt="" width="368" height="419" loading="lazy" decoding="async" draggable="false" class="size-full object-cover">
+                                            <span class="absolute inset-0 bg-[#2B2C864D] mix-blend-multiply" aria-hidden="true"></span>
+                                            <span class="absolute inset-0 bg-img-overlay mix-blend-hard-light" aria-hidden="true"></span>
+                                            <img src="assets/images/kono_logo-white.svg" width="94" height="36" alt="KONE" loading="lazy" draggable="false" class="absolute inset-0 m-auto h-34 md:h-40 w-auto  max-w-100">
+                                        </div>
+                                        <div class="space-y-10 mt-30">
+                                            <h3 class="card-hover__title t-small fw-600  max-w-264 line-clamp-2">Lorem ipsum dolor sit amet, consetetur sadipscing elitr.</h3>
+                                            <time datetime="2026-06-26" class="block mt-5 t-small fw-600 text-lul-text">26. Juni 2026</time>
+                                        </div>
+                                    </a>
+                                </li>
+                                
+                            </ul>
+
+                        
+
+                            <!-- Link -->
+                            <div class="flex md:justify-end mt-40 md:mt-80 md:pb-20 md:border-b md:border-lul-grau">
+                                <a href="#" class="link t-button text-lul-blau">
+                                    Zu allen Projekten
+                                    <span class="arrow arrow--up-right" aria-hidden="true"></span>
+                                </a>
+                            </div>
+
+                        </div>                        </div>
+                    </div>
+                </div>
+            </div>
+           
+        </section>
+        <!--  Teaserkacheln (Case Studies) Ends-->
+       
+
+        <!-- 14  Kontaktformular Standard -->
+        <section class="ctm_sec">
+                <div class="row cols_1">
+                    <div class="col">
+                        <div class="component">
+                            <div class="tab:container grid tab:grid-cols-2 tab:mb-sec-lg">
+                                <!-- Image -->
+                                    <div class="relative aspect-4/3 lg:aspect-auto">
+                                        <img src="assets/images/home-kontakt-form.png" alt="" width="780" height="1163" loading="lazy" decoding="async"
+                                            class="absolute inset-0 size-full object-cover">
+                                    </div>
+
+                                    <!-- Box -->
+                                    <div class="bg-lul-blau cut-l p-30 md:p-50">
+                                        <h2 class="t-h2 mb-24">Noch Fragen?</h2>
+
+                                        <!-- Contact data -->
+                                        <ul class="flex flex-wrap gap-x-26 gap-y-16 mb-30">
+                                            <li>
+                                                <a href="tel:+492552927910" class="flex items-start gap-10 text-lul-weiss  hover:text-lul-cyan transition-colors duration-(--lul-dur)">
+                                                    <img src="assets/images/call-cyan.svg" alt="" width="18" height="20" class="size-18 object-contain mt-2">
+                                                    +49 2552 927910
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="mailto:info@lul-ing.de" class="flex items-start gap-10 text-lul-weiss  hover:text-lul-cyan transition-colors duration-(--lul-dur)">
+                                                    <img src="assets/images/mail-cyan.svg" alt="" width="20" height="16" class="size-18 object-contain mt-2">
+                                                    info@lul-ing.de
+                                                </a>
+                                            </li>
+                                            <li class="flex items-start gap-10 t-small">
+                                                <img src="assets/images/calendar_month-cyan.svg" alt="" width="18" height="20" class="size-18 object-contain mt-2">
+                                                <span>Mo–Do / 8:00–16:45<br>Fr 8:00–15:00</span>
+                                            </li>
+                                        </ul>
+
+                                        <!-- Fields -->
+                                        <form action="#" method="post" class="flex flex-col gap-28">
+                                                <div class="relative">
+                                                    <input id="cf-name" name="name" type="text" placeholder=" " autocomplete="name" spellcheck="false" required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
+                                                    <label for="cf-name" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">Name</label>
+                                                </div>
+                                                <div class="relative">
+                                                    <input id="cf-email" name="email" type="email" placeholder=" " autocomplete="email" spellcheck="false" required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff]">
+                                                    <label for="cf-email" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">E-Mail-Adresse</label>
+                                                </div>
+                                                <div class="relative">
+                                                    <textarea id="cf-message" name="message" placeholder=" " required class="peer block w-full bg-transparent border-b border-lul-cyan pt-22 pb-8 t-small text-lul-weiss outline-none transition-colors duration-(--lul-dur) focus:border-lul-weiss caret-lul-weiss autofill:shadow-[inset_0_0_0_1000px_#2b2c86] [-webkit-text-fill-color:#fff] h-110 resize-none"></textarea>
+                                                    <label for="cf-message" class="absolute left-0 top-22 t-small italic text-lul-weiss/40 pointer-events-none transition-all duration-(--lul-dur) ease-(--lul-ease) peer-focus:top-0 peer-focus:text-caption label-float">Ihre Nachricht</label>
+                                                </div>
+
+                                            <!-- Bottom -->
+                                            <div class="flex  gap-20 mt-2 flex-wrap md:items-center md:justify-between">
+                                                <label class="flex items-start sm:items-center gap-12 cursor-pointer md:max-w-325">
+                                                    <span class="relative flex-none size-20">
+                                                        <input type="checkbox" name="privacy" required
+                                                            class="peer size-20 appearance-none rounded-sm border border-lul-cyan cursor-pointer
+                                                                    checked:bg-lul-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lul-weiss">
+                                                        <svg class="absolute inset-0 m-auto size-12 hidden peer-checked:block pointer-events-none text-lul-blau" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                            <path d="M2 6.5l2.5 2.5L10 3.5"/>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="t-caption">Mit dem Klick auf „Absenden“ erklären Sie sich mit der <a href="#" class="underline underline-offset-2 hover:text-lul-cyan">Datenschutzerklärung</a> dieser Webseite einverstanden.</span>
+                                                </label>
+                                                <button type="submit" class="btn btn--outline-inv w-full md:w-fit flex-none">Absenden</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                            </div>
+                            
+
+                        </div>
+                    </div>
+                </div>
+        </section>
+        <!-- 14  Kontaktformular Standard -->
+         
+
+     </main>
+    <!-- Main Ends-->
+
+    <!-- Footer Starts -->
+    <footer class="w-full bg-lul-blau pt-(--module-pad) not-sm:pb-(--module-pad)">
+        <div class="container">
+
+            <div class="flex flex-col gap-60 2xl:flex-row 2xl:justify-between 2xl:gap-80">
+
+                <!-- Logo + intro  -->
+                <div class="flex flex-col items-center gap-30 lg:items-start 2xl:max-w-324">
+                    <a href="/" class="block" aria-label="L+L Smart Door Solutions – Startseite">
+                        <img src="./assets/images/logo.svg" alt="L+L Smart Door Solutions" width="164" height="47" loading="lazy" class="h-47 w-auto">
+                    </a>
+                    <span class="hidden max-w-600 t-small lg:block">Wer einen Aufzug reparieren oder modernisieren muss, will nicht lange warten, sondern braucht das passende System schnell und zuverlässig. Genau dafür haben wir mehr als 500 Umbaupakete entwickelt. Ob TK Elevator, OTIS, KONE oder Schindler: Für alle gängigen Türtypen gibt es bei uns die richtige Lösung.</span>
+                </div>
+
+                <!-- Link columns -->
+                <nav class="grid gap-40 md:grid-cols-2 lg:flex lg:justify-between lg:gap-x-40 2xl:gap-x-60 2xl:pt-30" aria-label="Footer-Navigation">
+
+                    <div class="hidden lg:block">
+                        <span class="t-h5">Aufzüge</span>
+                        <ul class="mt-20 flex flex-col gap-8 [&_li>a]:text-small [&_li>a]:font-semibold [&_li>a]:text-lul-weiss [&_li>a]:transition-colors [&_li>a]:duration-(--lul-dur) [&_li>a]:hover:text-lul-cyan [&_li>a]:xl:whitespace-nowrap">
+                            <li><a href="#" class="">Übersicht</a></li>
+                            <li><a href="#" class="">Produkte</a></li>
+                            <li><a href="#" class="">Downloads</a></li>
+                            <li><a href="#" class="">Case Studies</a></li>
+                            <li><a href="#" class="">FAQ: Aufzüge</a></li>
+                            <li><a href="#" class="">Videos</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="hidden lg:block">
+                        <span class="t-h5">CNC & Maschinentüren</span>
+                        <ul class="mt-20 flex flex-col gap-8 [&_li>a]:text-small [&_li>a]:font-semibold [&_li>a]:text-lul-weiss [&_li>a]:transition-colors [&_li>a]:duration-(--lul-dur) [&_li>a]:hover:text-lul-cyan [&_li>a]:xl:whitespace-nowrap">
+                            <li><a href="#" class="">Übersicht</a></li>
+                            <li><a href="#" class="">Produkte</a></li>
+                            <li><a href="#" class="">Downloads</a></li>
+                            <li><a href="#" class="">Case Studies</a></li>
+                            <li><a href="#" class="">FAQ: CNC &amp; Maschinentüren</a></li>
+                            <li><a href="#" class="">Videos</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <span class="t-h5">Unternehmen</span>
+                        <ul class="mt-20 flex flex-col gap-8 [&_li>a]:text-small [&_li>a]:font-semibold [&_li>a]:text-lul-weiss [&_li>a]:transition-colors [&_li>a]:duration-(--lul-dur) [&_li>a]:hover:text-lul-cyan [&_li>a]:xl:whitespace-nowrap">
+                            <li><a href="#" class="">Impressum</a></li>
+                            <li><a href="#" class="">Datenschutz</a></li>
+                            <li><a href="#" class="">Allgemeine Datenschutzinformationen</a></li>
+                            <li><a href="#" class="">Karriere</a></li>
+                            <li><a href="#" class="">Referenzen</a></li>
+                            <li><a href="#" class="">Unternehmensprofil</a></li>
+                            <li><a href="#" class="">Messerückblick</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="flex flex-col gap-40">
+                        <div>
+                            <span class="t-h5">Service</span>
+                            <ul class="mt-20 flex flex-col gap-8 [&_li>a]:text-small [&_li>a]:font-semibold [&_li>a]:text-lul-weiss [&_li>a]:transition-colors [&_li>a]:duration-(--lul-dur) [&_li>a]:hover:text-lul-cyan [&_li>a]:xl:whitespace-nowrap">
+                                <li><a href="#" class="">Downloads Aufzugtüren</a></li>
+                                <li><a href="#" class="">Find your door</a></li>
+                                <li><a href="#" class="">Kontakt</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Social (desktop) -->
+                        <div class="hidden lg:block">
+                            <span class="t-h5">Folgen Sie uns</span>
+                            <!-- Icons  -->
+                            <ul class="mt-15 flex items-center gap-15">
+                                <li>
+                                    <a href="#" target="_blank" rel="noopener" aria-label="LinkedIn" class="group/s block overflow-hidden">
+                                        <img src="assets/images/linkedin-footer.svg" alt="" class="-translate-x-50 drop-shadow-[50px_0_0_#ffffff] transition-[filter] duration-(--lul-dur) ease-(--lul-ease) group-hover/s:drop-shadow-[50px_0_0_#3fc0f0] group-focus-visible/s:drop-shadow-[50px_0_0_#3fc0f0]">
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" target="_blank" rel="noopener" aria-label="XING" class="group/s block overflow-hidden">
+                                        <img src="assets/images/xing-footer.svg" alt="" class="-translate-x-50 drop-shadow-[50px_0_0_#ffffff] transition-[filter] duration-(--lul-dur) ease-(--lul-ease) group-hover/s:drop-shadow-[50px_0_0_#3fc0f0] group-focus-visible/s:drop-shadow-[50px_0_0_#3fc0f0]">
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" target="_blank" rel="noopener" aria-label="YouTube" class="group/s block overflow-hidden">
+                                        <img src="assets/images/youtube-footer.svg" alt="" class="-translate-x-50 drop-shadow-[50px_0_0_#ffffff] transition-[filter] duration-(--lul-dur) ease-(--lul-ease) group-hover/s:drop-shadow-[50px_0_0_#3fc0f0] group-focus-visible/s:drop-shadow-[50px_0_0_#3fc0f0]">
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" target="_blank" rel="noopener" aria-label="Facebook" class="group/s block overflow-hidden">
+                                        <img src="assets/images/facebook-footer.svg" alt="" class="-translate-x-50 drop-shadow-[50px_0_0_#ffffff] transition-[filter] duration-(--lul-dur) ease-(--lul-ease) group-hover/s:drop-shadow-[50px_0_0_#3fc0f0] group-focus-visible/s:drop-shadow-[50px_0_0_#3fc0f0]">
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Bottom: Cyan line (lines on Blau), copyright + price note -->
+            <div class="mt-60 flex flex-col gap-5 border-t border-lul-cyan py-30 lg:mt-80 lg:flex-row lg:justify-between lg:gap-60">
+                <span class="t-caption block">© 2026 Langer & Laumann Ing.-Büro GmbH, Steinfurt, Deutschland</span>
+                <span class="t-caption lg:max-w-420 block">* Alle Preise exkl. gesetzl. Mehrwertsteuer zzgl. Versandkosten und ggf. Nachnahmegebühren, wenn nicht anders angegeben.</span>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Ends-->
+   <!-- ============ SIDEBAR (sticky quick actions) ============ -->
+        <nav class="sidebar" aria-label="Schnellzugriff">
+            <a href="#" class="sidebar_item sidebar_item--cyan">
+                <img src="assets/images/sidebar-elevator.svg" alt="">
+                <span class="sidebar_label">Aufzugtüren</span>
+            </a>
+            <a href="#" class="sidebar_item sidebar_item--cyan">
+                <img src="assets/images/sidebar-cnc.svg" alt="">
+                <span class="sidebar_label">Maschinentüren</span>
+            </a>
+            <a href="#" class="sidebar_item sidebar_item--mint sidebar_item--cta">
+                <img src="assets/images/new_label_icon.svg" alt="">
+                <span class="sidebar_label">Angebot anfordern</span>
+            </a>
+            <a href="#" class="sidebar_item sidebar_item--weiss" aria-label="Hilfe">
+                <img src="assets/images/contact_support_icon.svg" alt="">
+            </a>
+        </nav>
+      <!-- script.js  -->
+    <script src="assets/js/script.js"></script>
+    <script src="assets/js/alpine.js"></script>
+</body>
+</html>

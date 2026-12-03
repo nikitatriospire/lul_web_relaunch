@@ -1,0 +1,18 @@
+{
+  "name": "ll-web-relaunch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "L+L website relaunch",
+  "scripts": {
+    "dev": "concurrently -k -n css,server -c cyan,green \"npm:watch:css\" \"npm:serve\"",
+    "watch:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --watch",
+    "build": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --minify",
+    "serve": "live-server --port=3000 --watch=index.html,assets --no-browser"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "concurrently": "^10.0.7",
+    "live-server": "^1.2.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

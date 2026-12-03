@@ -1,0 +1,1260 @@
+@import "tailwindcss";
+@source inline("{py,my,pt}-sec-{lg}");
+/* --- Barlow Condensed ----------------------------------------------- */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/barlow-condensed-400-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/barlow-condensed-400-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/barlow-condensed-700-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/barlow-condensed-700-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --- Barlow Semi Condensed ----------------------------------------------- */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/barlow-semi-condensed-500-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/barlow-semi-condensed-500-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/barlow-semi-condensed-700-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/barlow-semi-condensed-700-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --- Inter  ------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/Inter-VariableFont.ttf") format("ttf");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+    THEME
+   ========================================================================== */
+@theme inline {
+  /* --- Colours ---------- */
+  --color-*: initial;
+
+  --color-lul-blau: #2b2c86;
+  --color-lul-cyan: #3fc0f0;
+  --color-lul-mint: #75ebe9;
+  --color-lul-text: #000000;
+  --color-lul-text-2: #737373;
+  --color-lul-grau: #dfdfdf;
+  --color-lul-grau-hell: #f8f8f8;
+  --color-lul-weiss: #ffffff;
+  --color-lul-blau-10: rgba(43, 44, 134, 0.1);
+
+  /* --- Shadow: shadow-lul (mega menu) ------------------------------------- */
+  --shadow-lul: 0 8px 16px rgba(43, 44, 134, 0.1); /* Blau 10% */
+
+  /* --- Fonts: font-display, font-ui, font-sans ---------------------------- */
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-ui: "Barlow Semi Condensed", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* --- Type scale: 14 styles, fluid from 440px to 1728px ------------------ */
+  /* Display — Barlow Condensed                                             mobile → desktop */
+  --text-h1: clamp(2.25rem, 1.9084rem + 1.2422vw, 3.25rem); /* 36 → 52 */
+  --text-h1--line-height: clamp(
+    2.5rem,
+    2.1584rem + 1.2422vw,
+    3.5rem
+  ); /* 40 → 56 */
+  --text-h2: clamp(2rem, 1.7438rem + 0.9317vw, 2.75rem); /* 32 → 44 */
+  --text-h2--line-height: clamp(
+    2.25rem,
+    1.9938rem + 0.9317vw,
+    3rem
+  ); /* 36 → 48 */
+  --text-h3: clamp(1.5rem, 1.3719rem + 0.4658vw, 1.875rem); /* 24 → 30 */
+  --text-h3--line-height: clamp(
+    1.75rem,
+    1.6219rem + 0.4658vw,
+    2.125rem
+  ); /* 28 → 34 */
+  --text-h4: clamp(1.375rem, 1.3323rem + 0.1553vw, 1.5rem); /* 22 → 24 */
+  --text-h4--line-height: clamp(
+    1.625rem,
+    1.5823rem + 0.1553vw,
+    1.75rem
+  ); /* 26 → 28 */
+  --text-h5: 1.125rem; /* 18 */
+  --text-h5--line-height: 1.375rem; /* 22 */
+  --text-number: clamp(2rem, 1.9146rem + 0.3106vw, 2.25rem); /* 32 → 36 */
+  --text-number--line-height: clamp(
+    2.25rem,
+    2.1646rem + 0.3106vw,
+    2.5rem
+  ); /* 36 → 40 */
+
+  /* UI — Barlow Semi Condensed */
+  --text-button: 1rem; /* 16 */
+  --text-button--line-height: 1rem; /* 16 */
+  --text-button-l: 1.125rem; /* 18 */
+  --text-button-l--line-height: 1.125rem; /* 18 */
+  --text-label: 0.875rem; /* 14 */
+  --text-label--line-height: 1.125rem; /* 18 */
+  --text-tag: 0.75rem; /* 12 */
+  --text-tag--line-height: 1rem; /* 16 */
+
+  /* Text — Inter */
+  --text-lead: clamp(1.0625rem, 1.0412rem + 0.0776vw, 1.125rem); /* 17 → 18 */
+  --text-lead--line-height: clamp(
+    1.625rem,
+    1.5823rem + 0.1553vw,
+    1.75rem
+  ); /* 26 → 28 */
+  --text-copy: 1rem; /* 16 */
+  --text-copy--line-height: 1.625rem; /* 26 */
+  --text-small: 0.875rem; /* 14 */
+  --text-small--line-height: 1.375rem; /* 22 */
+  --text-caption: 0.75rem; /* 12 */
+  --text-caption--line-height: 1.125rem; /* 18 */
+
+  /* --- Breakpoints (mobile-first: no prefix = mobile < 768) --------------- */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 440px;
+  --breakpoint-md: 48rem; /* md:  768  — desktop layout, columns shrink */
+  --breakpoint-tab: 62rem; /* tab: 992  — tablet landscape */
+  --breakpoint-lg: 64rem; /* lg:  1024 */
+  --breakpoint-xl: 80rem; /* xl:  1280 — full desktop */
+  --breakpoint-2xl: 108rem; /* 2xl: 1728 — reference desktop */
+
+  /* --- Spacing: 1 unit = 1px (p-20 = 20px). Scale: 5·10·20·30·40·60·80·120 */
+  --spacing: 0.0625rem;
+
+  --spacing-sec-lg: clamp(80px, 5vw, 120px);
+
+  /* --- Easing: ease-lul --------------------------------------------------- */
+  --ease-lul: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* --- Animation: animate-ticker (marquee, two identical groups → move -50%) */
+  --animate-ticker: ticker 40s linear infinite;
+  @keyframes ticker {
+    to {
+      translate: -50% 0;
+    }
+  }
+}
+
+/* ==========================================================================
+    ROOT — all CSS variables in one place
+   ========================================================================== */
+@layer base {
+  :root {
+    /* Transparency — only these three exist. No other opacity anywhere. */
+    --lul-blau-10: rgba(43, 44, 134, 0.1);
+    --lul-img-overlay: linear-gradient(201.08deg, rgba(63, 192, 240, 0) 25.5%, rgba(63, 192, 240, 0.35) 58.3%, rgba(43, 44, 134, 0.7) 100%);
+
+
+    --surface: #ffffff; 
+
+    /* Motion — all hovers 200ms, image zoom 400ms */
+    --lul-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --lul-dur: 200ms;
+    --lul-dur-img: 400ms;
+
+    /* Icons */
+    --icon-check: url('data:image/svg+xml,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="12" fill="%233FC0F0" fill-opacity="0.133333"/><path d="M16.6664 8.5L10.2504 14.9162L7.33398 11.9997" stroke-width="2" stroke-linecap="round" stroke="%232B2C86"/></svg>');
+
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M1.35221 5.42441L2.552 4.22461L8.11162 9.78423L13.6712 4.22461L14.871 5.42441L8.11162 12.1838L1.35221 5.42441Z' fill='%23000'/%3E%3C/svg%3E");
+
+    /* Layout (mobile values) */
+    --container: 1440px;
+    --margin: 30px; /* page side */
+    --indent: 0px; /* kicker column of indented modules */
+    --module-gap: 80px; /* space between two modules */
+    --module-pad: 80px; /* inner top/bottom padding of coloured modules */
+
+    /* Grid gaps (mobile) */
+    --gap-tiles: 10px;
+    --gap-cards: 20px;
+    --gap-text: 26px;
+
+    /* Corner cut (mobile) */
+    --cut-s: 20px; /* tiles, cards, photos */
+    --cut-l: 40px; /* big images, boxes */
+  }
+
+  /* Desktop values from 768 */
+  @media (width >= 768px) {
+    :root {
+      --margin: clamp(30px, 8.4vw, 145px); /* 145 at 1728 */
+      --indent: 400px;
+      --module-gap: 120px;
+      --module-pad: 120px;
+
+      --gap-tiles: 20px;
+      --gap-cards: 30px;
+      --gap-text: 40px;
+
+      --cut-s: 30px;
+      --cut-l: 60px;
+    }
+  }
+
+  /* ==========================================================================
+     BASE
+     ========================================================================== */
+  body {
+    @apply bg-lul-weiss text-lul-text font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* "All lines and borders" use Grau by default */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--lul-grau);
+  }
+  button, a{
+  @apply cursor-pointer
+}
+  /* Alpine: hide x-cloak elements until Alpine has started */
+  [x-cloak] {
+    display: none !important;
+  }
+
+  /* Keyboard focus: Blau outline across the site (Weiß on Blau backgrounds, so it stays visible) */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-lul-blau;
+  }
+  :is(.bg-blau, .bg-lul-blau) :focus-visible {
+    @apply outline-lul-weiss;
+  }
+}
+
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+
+/* --- Transparency -------------------------------------------------------- */
+@utility glass {
+  background-color: var(--lul-blau-10);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+@utility bg-img-overlay {
+  background-image: var(--lul-img-overlay);
+}
+@utility bg-img-fade {
+  --lul-img-fade: linear-gradient(90deg, var(--surface) 0%, transparent 100%);
+  background-image: var(--lul-img-fade);
+}
+@utility surface-* {
+  --surface: --value(--color-*);
+}
+
+@utility bg-fade-up {
+  background-image: linear-gradient(
+    0deg,
+    var(--surface, #ffffff) 35.87%,
+    transparent 100%
+  );
+}
+
+/* --- Layout -------------------------------------------------------------- */
+@utility container {
+  /* container: max 1440, centred, page margin */
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+
+  & {
+    max-width: calc(var(--container) + 2 * var(--margin));
+  }
+}
+@utility bleed {
+  /* image to the screen edge, inside .container */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+@utility indent {
+  /* content starts after the 400px kicker column */
+  padding-left: var(--indent);
+}
+@utility gap-tiles {
+  gap: var(--gap-tiles);
+} /* 20 / 10 */
+@utility gap-cards {
+  gap: var(--gap-cards);
+} /* 30 / 20 */
+@utility gap-text {
+  gap: var(--gap-text);
+} /* 40 / 26 */
+@utility cut-s {
+  /* corner cut top right 45°: 30 / 20 */
+  --cut: var(--cut-s);
+  -webkit-clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+@utility cut-l {
+  /* corner cut top right 45°: 60 / 40 */
+  --cut: var(--cut-l);
+  -webkit-clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* ==========================================================================
+ COMPONENTS
+   ========================================================================== */
+@layer components {
+  /* ------------------------
+     Typography
+    -------------------- */
+  /* Display — always uppercase, weight 400 (700 only for .t-number) */
+  .t-h1,
+  .t-h2,
+  .t-h3,
+  .t-h4,
+  .t-h5,
+  .t-number {
+    @apply font-display font-normal uppercase tracking-normal;
+  }
+  .t-h1 {
+    @apply text-h1;
+  }
+  .t-h2 {
+    @apply text-h2;
+  }
+  .t-h3 {
+    @apply text-h3;
+  }
+  .t-h4 {
+    @apply text-h4;
+  }
+  .t-h5 {
+    @apply text-h5;
+  }
+  .t-number {
+    @apply text-number font-bold;
+  }
+
+  /* UI — always uppercase */
+  .t-button,
+  .t-label,
+  .t-tag {
+    @apply font-ui uppercase tracking-normal;
+  }
+  .t-button {
+    @apply text-button font-medium;
+  }
+  .t-button--l {
+    @apply text-button-l;
+  } /* big button and header CTA */
+  .t-label {
+    @apply text-label font-medium;
+  }
+  .t-tag {
+    @apply text-tag font-bold tracking-[0.08em];
+  }
+
+  /* Text — Inter, never uppercase */
+  .t-lead,
+  .t-subhead,
+  .t-copy,
+  .t-small,
+  .t-caption {
+    @apply font-sans normal-case tracking-normal;
+  }
+  .t-lead {
+    @apply text-lead font-normal;
+  }
+  .t-subhead {
+    @apply text-lead font-semibold;
+  }
+  .t-copy {
+    @apply text-copy font-normal;
+  }
+  .t-small {
+    @apply text-small font-normal;
+  }
+  .t-caption {
+    @apply text-caption font-normal;
+  }
+
+  /* Inter weights (no 700). Sheet: .w-500/.w-600 — renamed, w-* is Tailwind width */
+  .fw-500 {
+    @apply font-medium;
+  }
+  .fw-600 {
+    @apply font-semibold;
+  }
+
+  /* Colour: everything Blau, only .t-copy black, .t-tag Cyan */
+  .t-h1,
+  .t-h2,
+  .t-h3,
+  .t-h4,
+  .t-h5,
+  .t-number,
+  .t-label,
+  .t-lead,
+  .t-subhead,
+  .t-small,
+  .t-caption {
+    @apply text-lul-blau;
+  }
+  .t-copy {
+    @apply text-lul-text;
+  }
+  .t-tag {
+    @apply text-lul-cyan;
+  }
+
+  /* On Blau backgrounds all text is Weiß */
+  :is(.bg-blau, .bg-lul-blau)
+    :is(
+      .t-h1,
+      .t-h2,
+      .t-h3,
+      .t-h4,
+      .t-h5,
+      .t-label,
+      .t-lead,
+      .t-subhead,
+      .t-copy,
+      .t-small,
+      .t-caption
+    ) {
+    @apply text-lul-weiss;
+  }
+
+  /* ---------------------------------------------------------------------
+     Modules — gap between modules; coloured modules padded and touching
+     --------------------------------------------------------------------- */
+  .sec-top {
+    @apply mt-(--module-gap);
+  }
+  /* .sec-lg { @apply py-(--module-pad); } */
+
+  .sec-none {
+    @apply mt-0;
+  }
+
+  /* ---------------------------------------------------------------------
+     Buttons
+     --------------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex w-fit items-center text-center justify-center h-55 min-w-210 px-32
+           border border-transparent rounded-full
+           font-ui text-button font-medium uppercase leading-none no-underline
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .btn--big {
+    /* 260 × 70, label 18px */
+    @apply h-70 min-w-260 text-button-l leading-none;
+  }
+  .btn--blau {
+    /* hover: fill Cyan, text Blau */
+    @apply bg-lul-blau border-lul-blau text-lul-weiss;
+    &:hover {
+      @apply bg-lul-cyan border-lul-cyan text-lul-blau;
+    }
+  }
+  .btn--cyan {
+    /* hover: fill Blau, text Weiß */
+    @apply bg-lul-cyan border-lul-cyan text-lul-weiss;
+    &:hover {
+      @apply bg-lul-blau border-lul-blau text-lul-weiss;
+    }
+  }
+  .btn--outline {
+    /* light — hover: fill Blau, text Weiß */
+    @apply bg-transparent border-lul-blau text-lul-blau;
+    &:hover {
+      @apply bg-lul-blau border-lul-blau text-lul-weiss;
+    }
+  }
+  .btn--outline-inv {
+    /* dark, on Blau — hover: fill Weiß, text Blau */
+    @apply bg-transparent border-lul-weiss text-lul-weiss;
+    &:hover {
+      @apply bg-lul-weiss border-lul-weiss text-lul-blau;
+    }
+  }
+  /* Cyan on Blau background — hover: fill Weiß, text Blau (never Blau) */
+  :is(.bg-blau, .bg-lul-blau) .btn--cyan:hover {
+    @apply bg-lul-weiss border-lul-weiss text-lul-blau;
+  }
+
+  /* ---------------------------------------------------------------------
+     Eyebrow
+     --------------------------------------------------------------------- */
+  .eyebrow {
+    @apply inline-flex w-fit items-center h-24 gap-5 px-10 rounded-[3px] bg-[#eeefef]
+           font-ui text-label font-medium uppercase text-lul-blau;
+  }
+  .eyebrow::before {
+    content: "";
+    /* right angle top right */
+    @apply flex-none size-8 bg-lul-cyan [clip-path:polygon(0_0,100%_0,100%_100%)];
+  }
+
+  /* ---------------------------------------------------------------------
+     Breadcrumb 
+     --------------------------------------------------------------------- */
+  .breadcrumb {
+    @apply flex flex-wrap items-center gap-8 font-sans text-caption font-normal text-lul-blau;
+  }
+  .breadcrumb > * {
+    @apply inline-flex items-center gap-8;
+  }
+  .breadcrumb > * + *::before {
+    content: "";
+    @apply flex-none w-5 h-8;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 8'%3E%3Cpath d='M1 1l3 3-3 3' fill='none' stroke='%233fc0f0' stroke-width='1.2'/%3E%3C/svg%3E")
+      no-repeat center / contain;
+  }
+  .breadcrumb a:hover {
+    @apply underline;
+  }
+
+  /* ---------------------------------------------------------------------
+     Arrows
+     --------------------------------------------------------------------- */
+  .arrow {
+    @apply inline-block flex-none size-[1em] bg-current
+           transition-[translate] duration-(--lul-dur) ease-(--lul-ease);
+    -webkit-mask: var(--arrow) no-repeat center / contain;
+    mask: var(--arrow) no-repeat center / contain;
+  }
+  .arrow--right {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1 8h13M9 3l5 5-5 5'/%3E%3C/svg%3E");
+  }
+  .arrow--left {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M15 8H2M7 3L2 8l5 5'/%3E%3C/svg%3E");
+  }
+  .arrow--up-right {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M3 13L13 3M5 3h8v8'/%3E%3C/svg%3E");
+  }
+  .arrow--down {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M8 1v13M3 9l5 5 5-5'/%3E%3C/svg%3E");
+  }
+  :is(a, button):is(:hover, :focus-visible) .arrow--right {
+    @apply translate-x-4;
+  }
+  :is(a, button):is(:hover, :focus-visible) .arrow--left {
+    @apply -translate-x-4;
+  }
+  :is(a, button):is(:hover, :focus-visible) .arrow--up-right {
+    @apply translate-x-3 -translate-y-3;
+  }
+  :is(a, button):is(:hover, :focus-visible) .arrow--down {
+    @apply translate-y-4;
+  }
+
+  /* ---------------------------------------------------------------------
+     Text link with arrow 
+     --------------------------------------------------------------------- */
+  .link {
+    @apply inline-flex w-fit items-center gap-10
+           underline decoration-1 decoration-transparent underline-offset-4
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .link:is(:hover, :focus-visible) {
+    @apply decoration-current;
+  }
+
+  /* ---------------------------------------------------------------------
+     Clickable card — image zooms 1.05 (400ms), title underline, arrow ↗
+     <a class="card-hover">
+       <div class="card-hover__media"><img></div>
+       <h3 class="card-hover__title t-h4">…</h3>
+     </a>
+     --------------------------------------------------------------------- */
+  .card-hover {
+    @apply block;
+  }
+  .card-hover__media {
+    @apply overflow-hidden;
+  }
+  .card-hover__media img {
+    @apply transition-[scale] duration-(--lul-dur-img) ease-(--lul-ease);
+  }
+  .card-hover:is(:hover, :focus-visible) .card-hover__media img {
+    @apply scale-105;
+  }
+  .card-hover__title {
+    @apply underline decoration-1 decoration-transparent underline-offset-4
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .card-hover:is(:hover, :focus-visible) .card-hover__title {
+    @apply decoration-current;
+  }
+
+  /* ---------------------------------------------------------------------
+     Coloured tile — Blau ↔ Cyan, arrow moves.  Start Cyan: tile-swap--cyan
+     --------------------------------------------------------------------- */
+  .tile-swap {
+    @apply block bg-lul-blau text-lul-weiss transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .tile-swap:is(:hover, :focus-visible) {
+    @apply bg-lul-cyan;
+  }
+  .tile-swap--cyan {
+    @apply bg-lul-cyan;
+  }
+  .tile-swap--cyan:is(:hover, :focus-visible) {
+    @apply bg-lul-blau;
+  }
+  .tile-swap
+    :is(
+      .t-h1,
+      .t-h2,
+      .t-h3,
+      .t-h4,
+      .t-h5,
+      .t-label,
+      .t-lead,
+      .t-subhead,
+      .t-copy,
+      .t-small,
+      .t-caption
+    ) {
+    @apply text-inherit; /* text stays white */
+  }
+
+  /* ---------------------------------------------------------------------
+     Round icon button — Blau ↔ Cyan.  Start Cyan: icon-btn--cyan
+     --------------------------------------------------------------------- */
+  .icon-btn {
+    @apply inline-flex items-center justify-center gap-10 flex-none w-fit h-55 rounded-full px-32
+           bg-lul-blau text-lul-weiss transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .icon-btn:is(:hover, :focus-visible) {
+    @apply bg-lul-cyan;
+  }
+  .icon-btn--cyan {
+    @apply bg-lul-cyan;
+  }
+  .icon-btn--cyan:is(:hover, :focus-visible) {
+    @apply bg-lul-blau;
+  }
+
+  /* ---------------------------------------------------------------------
+     List rows (jobs, filters, accordion) — border and text turn Blau
+     --------------------------------------------------------------------- */
+  .row-hover {
+    @apply block border-b border-lul-grau transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .row-hover:is(:hover, :focus-visible) {
+    @apply border-lul-blau text-lul-blau;
+  }
+
+  /* ---------------------------------------------------------------------
+     Chips — turn Cyan.  Selected: chip is-active
+     --------------------------------------------------------------------- */
+  .chip {
+    @apply inline-flex items-center px-20 py-10 border border-lul-grau rounded-full
+           font-ui text-label font-medium uppercase text-lul-blau
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .chip:is(:hover, :focus-visible, .is-active) {
+    @apply border-lul-cyan text-lul-cyan;
+  }
+
+  /* =====================================================================
+     KIRBY LAYOUT — section › row › col › blocks
+     ===================================================================== */
+
+  /* --- Section ----------------------------------------------------------- */
+  .ctm_sec {
+    @apply relative z-1;
+  }
+
+  /* Background image/video and overlay sit behind the section content */
+  .sec_bg,
+  .overlay {
+    @apply absolute inset-0 -z-1;
+  }
+  .sec_bg :is(img, video, div) {
+    @apply size-full object-cover;
+  }
+
+  /* --- Rows & columns (Kirby column widths) -------------------------------  */
+  .row {
+    @apply grid gap-text min-w-0;
+  }
+
+  .cols_1_1 {
+    @apply md:grid-cols-2;
+  } /* 1/2 + 1/2 */
+  .cols_1_2,
+  .cols_2_1 {
+    @apply md:grid-cols-3;
+  } /* 1/3 + 2/3 · 2/3 + 1/3 */
+  .cols_1_2 .col:last-child,
+  .cols_2_1 .col:first-child {
+    @apply md:col-span-2;
+  }
+  .cols_1_1_1_1 {
+    @apply md:grid-cols-2 xl:grid-cols-4;
+  } /* 4 × 1/4 — 2 columns 768–1279 */
+
+  .col {
+    @apply flex flex-col gap-30 min-w-0;
+  }
+
+  /* --- Alignment (Kirby layout setting) ---------------------------------- */
+  .vflex.alignment-center {
+    @apply flex flex-col justify-center items-center text-center gap-30;
+  }
+  .vflex.alignment-left {
+    @apply flex flex-col justify-start items-start text-left gap-30;
+  }
+
+  /* --- Text block  ------ */
+  .free_text {
+    @apply flex flex-col gap-20;
+  }
+  :where(.free_text) {
+    @apply font-sans text-copy text-lul-text;
+  } /* zero specificity: any t-* class wins */
+.ctm_sec .col > img{
+@apply flex justify-center items-center cut-l size-full object-cover aspect-square tab:aspect-auto;
+}
+.ctm_sec .btn{
+  @apply w-full md:w-fit
+}
+  /* ===== Skip link ===== */
+  .skip_link {
+    @apply sr-only;
+  }
+
+  /* CHANGED: outline outside the button */
+  .skip_link:focus {
+    @apply not-sr-only fixed top-8 left-8 z-99999 py-10 px-20 bg-lul-blau text-lul-weiss outline-2 outline-offset-3 outline-lul-weiss;
+  }
+  /* Links: Inter 600 · letter-spacing 1% · Blau · underlined (size from the wrapper) */
+  .free_text :where(a):not(a.btn) {
+    @apply font-semibold tracking-[0.01em] text-lul-blau
+           underline decoration-1 underline-offset-4;
+  }
+  .free_text :where(strong, b) {
+    @apply font-semibold;
+  }
+
+  /* --- Lists in the text block -------------------------------------------- */
+  :where(ul.ctm_list) {
+    @apply font-sans text-copy text-lul-text;
+  } /* list block default = copy */
+  :is(.free_text ul, ul.ctm_list) {
+    @apply flex flex-col gap-10 list-none;
+  }
+  :is(.free_text ul, ul.ctm_list) > li {
+    @apply relative pl-30; 
+  }
+  /* Marker centred on the first line, whatever the text size (lh = line height) */
+  :is(.free_text ul, ul.ctm_list) > li::before {
+    content: "";
+    @apply absolute left-9 top-[calc(0.5lh-4px)] size-8 bg-lul-cyan [clip-path:polygon(0_0,100%_0,100%_100%)];
+  }
+
+  /* Check list: auto-detected (bold title followed by a line break), or forced with .list-check */
+  .free_text:not(.list-triangle)
+    ul:has(> li > :is(strong, b) + br, > li > p > :is(strong, b) + br),
+  ul.ctm_list:not(.list-triangle):has(
+      > li > :is(strong, b) + br,
+      > li > p > :is(strong, b) + br
+    ),
+  .free_text.list-check ul,
+  ul.ctm_list.list-check {
+    @apply gap-16;
+
+    & > li {
+      @apply pl-40;
+    }
+
+    /* Round icon: Blau-10 circle with Blau check */
+    & > li::before {
+      @apply top-[calc(0.5lh-12px)] size-24 rounded-full bg-lul-blau-10 bg-no-repeat bg-center [clip-path:none];
+      background-image: var(--icon-check);
+    }
+
+    & > li :is(strong, b) {
+      @apply block font-semibold text-lul-blau;
+    }
+    & > li :is(strong, b) + br {
+      @apply hidden;
+    }
+  }
+
+  /* --- Heading block ----------------------------------------------------- */
+  .heading_h1,
+  .heading_h2,
+  .heading_h3,
+  .free_text h1,
+  .free_text h2,
+  .free_text h3 {
+    @apply font-display font-normal uppercase tracking-normal text-lul-blau;
+  }
+  .free_text h1 {
+    @apply text-h1!;
+  }
+  .free_text h2 {
+    @apply text-h2!;
+  }
+  .free_text h3 {
+    @apply text-h3!;
+  }
+  :is(.bg-blau, .bg-lul-blau)
+    :is(
+      .heading_h1,
+      .heading_h2,
+      .heading_h3,
+      .free_text h1,
+      .free_text h2,
+      .free_text h3,
+      .free_text,
+      .free_text a,
+      ul.ctm_list
+    ) {
+    @apply text-lul-weiss;
+  }
+
+  /* --- Quote block */
+  blockquote {
+    @apply flex flex-col gap-60 font-display text-h2 font-normal uppercase text-lul-cyan;
+  }
+  blockquote > :is(p + p, footer, cite) {
+    @apply relative pt-20 font-sans text-small normal-case not-italic text-lul-blau;
+  }
+  /* Line — stops 10px before the triangle */
+  blockquote > :is(p + p, footer, cite)::before {
+    content: "";
+    @apply absolute top-0 left-0 right-32 h-px bg-lul-cyan;
+  }
+  /* Triangle — right angle top right, sits on the line */
+  blockquote > :is(p + p, footer, cite)::after {
+    content: "";
+    @apply absolute bottom-full right-0 size-22 bg-lul-cyan [clip-path:polygon(0_0,100%_0,100%_100%)];
+  }
+  :is(.bg-blau, .bg-lul-blau) blockquote > :is(p + p, footer, cite) {
+    @apply text-lul-weiss;
+  }
+
+  /* --- Wide section: content 1511 from x 109 (at 1728) */
+  .sec-wide {
+    max-width: 1511px !important;
+    margin:0 auto;
+    @media (width >= 48rem) {
+      padding: clamp(30px, 6.31vw, 109px);
+    }
+  }
+
+  /* --- Video module (08) ---------------------------- */
+  .video_media {
+    --cut: 30px;
+    
+    @apply relative h-340 overflow-hidden bg-lul-blau;
+    -webkit-clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%
+    );
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%
+    );
+    @media (width >= 48rem) {
+      --cut: 40px;
+      @apply w-full h-auto aspect-1511/706 min-h-380;   /* min height: room for the consent text on tablets (w-full keeps the width fixed) */
+    }
+  }
+  .video_media :is(img, iframe) {
+    @apply absolute inset-0 size-full object-cover border-0;
+  }
+
+  /* Consent overlay: Cyan 90 % instead of a play button */
+  .video_consent {
+    @apply absolute inset-0 flex flex-col items-center justify-center gap-20 px-23 text-center bg-[rgba(63,192,240,0.9)];
+    @media (width >= 48rem) {
+      @apply gap-30 px-40;
+    }
+    @media (width >= 80rem) {
+      @apply px-60;
+    }
+  }
+  .video_consent_text {
+    @apply max-w-640 font-sans font-medium text-[12px] leading-[18px] text-lul-weiss;
+    @media (width >= 48rem) {
+      @apply text-[15px] leading-[24px];
+    }
+    @media (width >= 80rem) {
+      @apply text-[18px] leading-[28px];
+    }
+  }
+  .video_consent_text a {
+    @apply underline underline-offset-2;
+  }
+  .video_btn {
+    @apply inline-flex items-center gap-8 h-38 px-16 bg-lul-weiss text-lul-blau
+           font-sans text-caption font-medium cursor-pointer
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+    @media (width >= 48rem) {
+      @apply gap-10 h-48 px-24 text-small;
+    }
+  }
+  .video_btn:is(:hover, :focus-visible) {
+    @apply bg-lul-blau text-lul-weiss;
+  }
+  .video_btn svg {
+    @apply flex-none size-14 md:size-16;
+  }
+  .video_media.is-loaded :is(.video_consent, img) {
+    @apply hidden;
+  }
+
+  /* Bar below: solid Blau, H2 left (max 459), lead right (max 797) */
+  .video_bar {
+    @apply flex flex-col gap-20 pt-30 px-23 pb-40 bg-lul-blau;
+    @media (width >= 68rem) {
+      @apply flex-row items-start justify-between gap-60 min-h-237 py-45 px-63;
+    }
+    @media (width >= 80rem) {
+      @apply gap-121;
+    }
+  }
+
+  /* --- FAQ / Akkordeon (11) ------------------------- */
+  .faq {
+    @apply grid gap-40;
+  }
+  .faq:has(> .faq_intro) {
+    @apply lg:grid-cols-2 lg:gap-text;
+  }
+  .faq:not(:has(> .faq_intro)) {
+    @apply max-w-760;
+  }
+  .faq_group + .faq_group {
+    @apply mt-40 md:mt-60;
+  }
+
+  .faq_item {
+    @apply border-b border-lul-grau transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .faq_item:has(> .faq_question:is(:hover, :focus-visible)) {
+    @apply border-lul-blau;
+  }
+  .faq_question {
+    @apply flex w-full items-center justify-between gap-20 py-20 text-left cursor-pointer;
+  }
+  .faq_question::after {
+    /* chevron, flips when open */
+    content: "";
+    @apply flex-none size-12 bg-current transition-[rotate] duration-350 ease-(--lul-ease);
+    -webkit-mask: var(--icon-chevron) no-repeat center / contain;
+    mask: var(--icon-chevron) no-repeat center / contain;
+  }
+  .faq_item.is-open > .faq_question {
+    @apply font-semibold;
+  }
+  .faq_item.is-open > .faq_question::after {
+    @apply rotate-180;
+  }
+  /* No padding on .faq_answer itself — x-collapse animates its height */
+  .faq_answer_inner {
+    @apply pb-20 pr-32 font-sans text-small text-lul-text
+           opacity-0 transition-opacity duration-350 ease-(--lul-ease);
+  }
+  .faq_item.is-open .faq_answer_inner {
+    @apply opacity-100;
+  }
+  .faq_answer_inner a {
+    @apply font-semibold text-lul-blau underline underline-offset-4;
+  }
+
+  /* --- Video block (free-built module) --------------------- */
+  .ctm_video {
+    --cut: var(--cut-l);
+    @apply relative overflow-hidden bg-lul-blau;
+    -webkit-clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%
+    );
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%
+    );
+  }
+  .ctm_video video {
+    @apply block w-full aspect-video object-cover cursor-pointer;
+  }
+
+  /* Start screen: Blau tint, text + "Video laden" */
+  .ctm_video_overlay {
+    @apply absolute inset-x-0 top-0 bottom-44 flex flex-col items-center justify-center gap-20 px-23 text-center
+           bg-[rgba(43,44,134,0.7)];
+    @media (width >= 48rem) {
+      @apply bottom-50 gap-30 px-60;
+    }
+  }
+  .ctm_video_text {
+    @apply max-w-520 font-sans font-medium text-small text-lul-weiss;
+    @media (width >= 48rem) {
+      @apply text-lead;
+    }
+  }
+
+  /* Control bar */
+  .ctm_video_bar {
+    @apply flex items-center gap-15 h-44 px-15 bg-lul-blau text-lul-weiss;
+    @media (width >= 48rem) {
+      @apply gap-20 h-50 px-25;
+    }
+  }
+  .ctm_video_ctrl {
+    @apply inline-flex flex-none items-center justify-center size-24 cursor-pointer
+           transition-colors duration-(--lul-dur) ease-(--lul-ease);
+  }
+  .ctm_video_ctrl:is(:hover, :focus-visible) {
+    @apply text-lul-cyan;
+  }
+  .ctm_video_ctrl svg {
+    @apply size-16;
+  }
+  .ctm_video_ctrl.is-main svg {
+    @apply size-20;
+  }
+
+  /* Progress: native range, filled up to --p */
+  .ctm_video_progress {
+    @apply flex-1 min-w-0 h-2 appearance-none cursor-pointer bg-transparent md:mx-20;
+    background-image: linear-gradient(
+      90deg,
+      #ffffff var(--p, 0%),
+      rgba(255, 255, 255, 0.3) var(--p, 0%)
+    );
+  }
+  .ctm_video_progress::-webkit-slider-thumb {
+    @apply appearance-none size-12 rounded-full bg-lul-weiss opacity-0 transition-opacity duration-(--lul-dur);
+  }
+  .ctm_video_progress::-moz-range-thumb {
+    @apply size-12 rounded-full border-0 bg-lul-weiss opacity-0 transition-opacity duration-(--lul-dur);
+  }
+  .ctm_video_progress:is(:hover, :focus-visible)::-webkit-slider-thumb {
+    @apply opacity-100;
+  }
+  .ctm_video_progress:is(:hover, :focus-visible)::-moz-range-thumb {
+    @apply opacity-100;
+  }
+
+  .ctm_video_time {
+    @apply flex-none font-sans text-caption tabular-nums text-lul-weiss;
+  }
+
+  /* --- Code block -------------------------------------------------------- */
+  .ctm_code {
+    @apply p-20 bg-lul-blau text-lul-weiss font-mono;
+  }
+
+  /* --- Filter box (free text on Blau): first paragraph is the title ------- */
+  .ctm_filter_box {
+    @apply py-50 px-32 bg-lul-blau font-sans text-copy text-lul-weiss;
+  }
+  .ctm_filter_box p:first-child {
+    @apply mb-20 text-[24px] font-semibold uppercase text-lul-cyan;
+  }
+
+  /* --- Sidebar: sticky quick actions ----------------------------- */
+  .sidebar {
+    @apply glass fixed z-20 left-1/2 -translate-x-1/2 bottom-[calc(15px+env(safe-area-inset-bottom))]
+           flex items-center justify-between gap-8 w-[calc(100%-16px)] h-110 px-15 rounded-[56px];
+    @media (width >= 48rem) {
+      @apply left-auto right-0 top-1/2 bottom-auto translate-x-0 -translate-y-1/2
+             flex-col items-end justify-start gap-8 w-80 h-auto p-12 rounded-l-[40px] rounded-r-none;
+    }
+  }
+  /* Mobile*/
+  .sidebar {
+    --sb-circle: min(75px, calc((100vw - 70px) * 75 / 355));
+    --sb-cta: min(130px, calc((100vw - 70px) * 130 / 355));
+  }
+  .sidebar_item {
+    @apply relative grid place-items-center flex-none size-(--sb-circle) rounded-full
+           transition-[scale,background-color,color] duration-150 ease-(--lul-ease) active:scale-94;
+    @media (width >= 48rem) { @apply size-55 active:scale-100; }
+  }
+  .sidebar_item :is(svg, img) { @apply relative size-24 md:size-20; }   /* icon stays above the label */
+
+  .sidebar_item--cyan  { @apply bg-lul-cyan text-lul-weiss; }
+  .sidebar_item--mint  { @apply bg-lul-mint text-lul-blau; }
+  .sidebar_item--weiss { @apply bg-lul-weiss text-lul-blau; }
+  .sidebar_item--weiss:is(:hover, :focus-visible) { @apply bg-lul-blau text-lul-weiss; }
+  .sidebar_item--weiss img { @apply transition-[filter] duration-150 ease-(--lul-ease); }
+  .sidebar_item--weiss:is(:hover, :focus-visible) img { @apply brightness-0 invert; }   /* Blau icon → Weiß on Blau */
+
+  .sidebar_label { @apply font-ui text-label font-medium uppercase text-lul-text; }
+
+  @media (width < 48rem) {
+    .sidebar_label { @apply sr-only; }                                    /* touch: no labels */
+    .sidebar_item--cta { @apply w-(--sb-cta) px-10; }
+    .sidebar_item--cta :is(svg, img) { @apply hidden; }                  /* pill shows only its label */
+    .sidebar_item--cta .sidebar_label { @apply not-sr-only text-center; } /* "Angebot anfordern", 2 lines */
+  }
+
+  @media (width >= 48rem) {
+    .sidebar_label {
+      @apply absolute right-0 top-0 -z-1 flex items-center h-55 pl-20 pr-67 rounded-[28px] whitespace-nowrap;
+      background: inherit;                                        /* = circle colour */
+      -webkit-clip-path: inset(0 0 0 calc(100% - 55px) round 28px);
+      clip-path: inset(0 0 0 calc(100% - 55px) round 28px);       /* hidden behind the circle */
+      transition: clip-path 300ms var(--lul-ease);                /* out: 300ms, no delay */
+    }
+    .sidebar_item:focus-visible .sidebar_label { -webkit-clip-path: inset(0 round 28px); clip-path: inset(0 round 28px); }
+  }
+  @media (width >= 48rem) and (hover: hover) {
+    .sidebar_item:hover .sidebar_label {
+      -webkit-clip-path: inset(0 round 28px);
+      clip-path: inset(0 round 28px);
+      transition: clip-path 450ms var(--lul-ease) 150ms;          /* in: 150ms delay, 450ms */
+    }
+  }
+
+  /* Mobile: footer gets 130px extra so nothing hides behind the bar (80 = sec-lg on mobile) */
+  @media (width < 48rem) {
+    body:has(> .sidebar) > footer { padding-bottom: calc(80px + 130px + env(safe-area-inset-bottom)); }
+  }
+}
+/* ==========================================================================
+   7. REDUCED MOTION — keep colour changes, drop movement and zoom
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .card-hover__media img,
+  .faq_question::after,
+  .faq_answer_inner,
+  .sidebar_item,
+  .sidebar_label {
+    @apply transition-none!;
+  }
+  :is(a, button):is(:hover, :focus-visible)
+    :is(.arrow--right, .arrow--left, .arrow--up-right, .arrow--down) {
+    @apply translate-none;
+  }
+  .card-hover:is(:hover, :focus-visible) .card-hover__media img {
+    @apply scale-100;
+  }
+}
+
+
+
+/* Floating label */
+:is(input, textarea):not(:placeholder-shown) ~ .label-float {
+  @apply top-0 text-caption;
+}
