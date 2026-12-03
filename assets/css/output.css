@@ -324,9 +324,6 @@
   .m-auto {
     margin: auto;
   }
-  .m-sec-lg {
-    margin: clamp(80px, 5vw, 120px);
-  }
   .container {
     width: 100%;
     margin-inline: auto;
@@ -393,9 +390,6 @@
   .mr-10 {
     margin-right: calc(0.0625rem * 10);
   }
-  .mb-2 {
-    margin-bottom: calc(0.0625rem * 2);
-  }
   .mb-12 {
     margin-bottom: calc(0.0625rem * 12);
   }
@@ -413,9 +407,6 @@
   }
   .mb-60 {
     margin-bottom: calc(0.0625rem * 60);
-  }
-  .mb-sec-lg {
-    margin-bottom: clamp(80px, 5vw, 120px);
   }
   .ml-3 {
     margin-left: calc(0.0625rem * 3);
@@ -1033,9 +1024,6 @@
   }
   .rounded-\[3px\] {
     border-radius: 3px;
-  }
-  .rounded-\[4px\] {
-    border-radius: 4px;
   }
   .rounded-\[5px\] {
     border-radius: 5px;
@@ -2124,6 +2112,12 @@
     .max-md\:min-w-0\! {
       min-width: 0px !important;
     }
+    .max-md\:pb-\[calc\(var\(--module-pad\)\+60px\+env\(safe-area-inset-bottom\)\)\] {
+      padding-bottom: calc(var(--module-pad) + 60px + env(safe-area-inset-bottom));
+    }
+    .max-md\:pb-\[calc\(var\(--module-pad\)\+130px\+env\(safe-area-inset-bottom\)\)\] {
+      padding-bottom: calc(var(--module-pad) + 130px + env(safe-area-inset-bottom));
+    }
   }
   @media (width >= 440px) {
     .sm\:ml-14 {
@@ -2374,17 +2368,11 @@
     .md\:py-sec-lg {
       padding-block: clamp(80px, 5vw, 120px);
     }
-    .md\:pt-97 {
-      padding-top: calc(0.0625rem * 97);
-    }
     .md\:pb-20 {
       padding-bottom: calc(0.0625rem * 20);
     }
     .md\:pb-60 {
       padding-bottom: calc(0.0625rem * 60);
-    }
-    .md\:pb-119 {
-      padding-bottom: calc(0.0625rem * 119);
     }
     .md\:text-\[18px\] {
       font-size: 18px;
@@ -2525,9 +2513,6 @@
     }
     .lg\:inset-y-0 {
       inset-block: 0px;
-    }
-    .lg\:top-1\/2 {
-      top: calc(1 / 2 * 100%);
     }
     .lg\:top-\[calc\(50\%-60px\)\] {
       top: calc(50% - 60px);
